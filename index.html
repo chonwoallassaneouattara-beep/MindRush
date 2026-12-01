@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MindRush</title>
+<title>MindRush</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B7A43"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
 <style>
 :root{--bg:#F2F6F1;--surf:#FFFFFF;--ink:#102A1C;--mute:#5B7165;--line:#D3DFD5;--green:#0B7A43;--orange:#F77F00;--ok:#0B7A43;--ko:#C8321F;--okbg:#DDF3E5;--kobg:#FBE1DC;
@@ -386,6 +386,7 @@ function end(){if(S.duel){duelEnd();return}
   document.getElementById("menu").onclick=home;
 }
 seen()?home():intro(0);
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>
