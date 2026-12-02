@@ -89,6 +89,11 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .spb{margin-top:6px;color:#F77F00;font-size:1rem;letter-spacing:.05em}.spb b{letter-spacing:.14em}
 .spv{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));color:#93AB9B;font-size:.85rem;letter-spacing:.2em}
 @media (prefers-reduced-motion:reduce){.sp{animation:none}}
+.cmpb{width:100%;font:inherit;border:0;border-radius:16px;padding:16px;background:#14301F;color:#FFF6E8;cursor:pointer;display:flex;align-items:center;gap:14px;text-align:left;margin-top:12px;box-shadow:inset 0 0 0 2px #D4A017}
+.cmpb b{font-size:1.2rem;display:block}.cmpb small{font-size:.9rem;color:#E9D9A6}.cmpb:active{transform:scale(.97)}
+.lg2{width:100%;display:flex;align-items:center;gap:14px;font:inherit;color:inherit;text-align:left;background:var(--surf);border:1.5px solid var(--line);border-left:8px solid var(--c);border-radius:6px 16px 16px 6px;padding:16px;margin-bottom:10px;cursor:pointer}
+.lg2[disabled]{opacity:.5;cursor:default}.lg2 .ic{font-size:1.8rem}.lg2 b{display:block;font-size:1.1rem}.lg2 small{color:var(--mute)}
+.lg2 em{margin-left:auto;font-style:normal;font-weight:800;color:var(--c);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -329,6 +334,77 @@ function splash(){
   function out(){if(!el.parentNode)return;el.classList.add("off");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},500)}
   el.onclick=out;setTimeout(out,2200);
 }
+var HARD=[
+["En quelle année l’abolition de l’esclavage a-t-elle été définitivement proclamée en France ?",["1794","1848","1815","1870"],1],
+["Quel traité de 1494 a partagé le Nouveau Monde entre l’Espagne et le Portugal ?",["Tordesillas","Utrecht","Westphalie","Versailles"],0],
+["En quelle année Félix Houphouët-Boigny est-il décédé ?",["1990","1993","1999","2000"],1],
+["Quelle ville africaine abrite le siège de l’Union africaine ?",["Nairobi","Addis-Abeba","Abuja","Le Caire"],1],
+["Dans quel pays se trouve le lac Assal, point le plus bas d’Afrique ?",["Djibouti","L’Éthiopie","L’Érythrée","La Somalie"],0],
+["Quelle est la capitale de la Tanzanie ?",["Dar es Salaam","Dodoma","Arusha","Zanzibar"],1],
+["Quel pays a pour capitale Windhoek ?",["La Namibie","Le Botswana","La Zambie","L’Angola"],0],
+["Quelle est la capitale du Mozambique ?",["Maputo","Beira","Nampula","Lusaka"],0],
+["Quel est le numéro atomique du carbone ?",["6","8","12","14"],0],
+["Quelle est la vitesse approximative de la lumière dans le vide ?",["150 000 km/s","300 000 km/s","30 000 km/s","1 000 000 km/s"],1],
+["Quel scientifique a découvert la pénicilline ?",["Louis Pasteur","Alexander Fleming","Marie Curie","Robert Koch"],1],
+["Combien d’os compte le squelette d’un adulte ?",["186","206","226","256"],1],
+["Quel est le pH d’une solution neutre à 25 °C ?",["0","5","7","14"],2],
+["Quel protocole traduit les noms de domaine en adresses IP ?",["DHCP","DNS","FTP","SMTP"],1],
+["Quel est le port par défaut du protocole HTTPS ?",["80","443","22","21"],1],
+["À quelle classe appartient l’adresse IP 192.168.1.1 ?",["Classe A","Classe B","Classe C","Classe D"],2],
+["Quel protocole sert à envoyer des e-mails ?",["POP3","IMAP","SMTP","SNMP"],2],
+["Combien d’adresses IPv4 utilisables compte un réseau /24 ?",["256","254","255","252"],1],
+["Quelle couche du modèle OSI gère le format et le chiffrement des données ?",["Session","Présentation","Application","Transport"],1],
+["Quel est le plus long fleuve d’Europe ?",["Le Danube","La Volga","Le Rhin","La Loire"],1],
+["Quel pays compte le plus de fuseaux horaires, territoires d’outre-mer compris ?",["La Russie","La France","Les États-Unis","La Chine"],1],
+["Quelle est la capitale de la Turquie ?",["Istanbul","Ankara","Izmir","Bursa"],1],
+["Quel détroit sépare l’Asie de l’Amérique du Nord ?",["Béring","Malacca","Ormuz","Gibraltar"],0],
+["Quelle bataille a mis fin à l’Empire de Napoléon en 1815 ?",["Austerlitz","Waterloo","Trafalgar","Verdun"],1],
+["En quelle année le mur de Berlin a-t-il été construit ?",["1949","1956","1961","1975"],2],
+["Quel événement a déclenché la Première Guerre mondiale en 1914 ?",["L’assassinat de François-Ferdinand","L’invasion de la Pologne","Le naufrage du Lusitania","La chute du Mur"],0],
+["Quel peintre a réalisé « Guernica » ?",["Dalí","Picasso","Miró","Matisse"],1],
+["Qui a écrit « L’Étranger » ?",["Sartre","Camus","Gide","Proust"],1],
+["Quel écrivain ivoirien a écrit « Les Soleils des indépendances » ?",["Ahmadou Kourouma","Bernard Dadié","Amadou Hampâté Bâ","Ousmane Sembène"],0],
+["Quel écrivain ivoirien est l’auteur du « Pagne noir » ?",["Bernard Dadié","Ahmadou Kourouma","Zadi Zaourou","Jean-Marie Adiaffi"],0],
+["Quelle Kényane a reçu le prix Nobel de la paix en 2004 ?",["Wangari Maathai","Ellen Johnson Sirleaf","Leymah Gbowee","Miriam Makeba"],0],
+["Quel est le symbole chimique du potassium ?",["P","Po","K","Pt"],2],
+["Combien de chromosomes compte l’être humain ?",["23","44","46","48"],2]
+];
+var LEAGUES=[{id:"bronze",n:"Bronze",ic:"🥉",t:80,c:"#B4733A"},{id:"argent",n:"Argent",ic:"🥈",t:110,c:"#8A98A8"},{id:"or",n:"Or",ic:"🥇",t:140,c:"#D4A017"},{id:"diamant",n:"Diamant",ic:"💎",t:165,c:"#2E9BD7"}];
+function getComp(){try{return JSON.parse(localStorage.getItem("qe-comp"))||{}}catch(e){return{}}}
+function saveComp(o){try{localStorage.setItem("qe-comp",JSON.stringify(o))}catch(e){}}
+function unlocked(i,d){return i===0||!!(d[LEAGUES[i-1].id]&&d[LEAGUES[i-1].id].won)}
+function compMenu(){
+  clearInterval(S.t);
+  var d=getComp(),h='<div class="skip" style="justify-content:flex-start"><button class="theme" id="bk">← Accueil</button></div><h2>Compétition</h2><p>Questions difficiles, 10 secondes par question. Atteins le score cible pour gagner la ligue et débloquer la suivante.</p>';
+  LEAGUES.forEach(function(l,i){
+    var u=unlocked(i,d),r=d[l.id]||{};
+    h+='<button class="lg2" '+(u?'':'disabled ')+'style="--c:'+l.c+'" data-i="'+i+'"><span class="ic">'+(u?l.ic:"🔒")+'</span><span><b>Ligue '+l.n+'</b><small>Objectif : '+l.t+' points'+(r.best?' · Record '+r.best:'')+'</small></span><em>'+(r.won?"✅ Gagnée":u?"Jouer":"Verrouillée")+'</em></button>';
+  });
+  app.innerHTML=h;
+  document.getElementById("bk").onclick=home;
+  app.querySelectorAll(".lg2").forEach(function(el){el.onclick=function(){compRules(+el.dataset.i)}});
+}
+function compRules(i){
+  var l=LEAGUES[i];
+  app.innerHTML='<div class="skip" style="justify-content:flex-start"><button class="theme" id="bk">← Ligues</button></div><div class="ob"><div class="obe">'+l.ic+'</div><h2>Ligue '+l.n+'</h2><div class="obr"><span>🎯</span><div><b>Objectif : '+l.t+' points</b><small>Chaque bonne réponse vaut 10 points, plus un bonus de vitesse.</small></div></div><div class="obr"><span>⏱️</span><div><b>10 secondes par question</b><small>Les questions sont plus difficiles que d’habitude.</small></div></div><div class="obr"><span>🏅</span><div><b>Gagne la ligue, gagne un titre</b><small>Tu débloques ensuite la ligue suivante.</small></div></div></div><button class="cta" id="go">Lancer la compétition</button>';
+  document.getElementById("bk").onclick=compMenu;
+  document.getElementById("go").onclick=function(){startComp(i)};
+}
+function startComp(i){
+  var l=LEAGUES[i];
+  S={cat:{id:"cmp",n:"Ligue "+l.n},comp:l,qs:pickQs({q:HARD},10),duel:false,i:0,score:0,good:0,streak:0,max:0,left:10,time:10,done:false};
+  ask();
+}
+function compEnd(){
+  var l=S.comp,d=getComp(),r=d[l.id]||{},won=S.score>=l.t,first=won&&!r.won,i=LEAGUES.indexOf(l),nx=LEAGUES[i+1];
+  r.best=Math.max(r.best||0,S.score);if(won)r.won=true;d[l.id]=r;saveComp(d);
+  addScore(lastName()||"Joueur",S.score,"Compétition · "+l.n);
+  snd(won?"win":"end");
+  var msg=won?(first?"Tu as gagné le titre de Champion "+l.n+(nx?" et débloqué la ligue "+nx.n+".":" !"):"Ligue "+l.n+" réussie une nouvelle fois !"):"Il te manquait "+(l.t-S.score)+" points. Réessaie avec de nouvelles questions.";
+  app.innerHTML='<div class="ob"><div class="obe">'+(won?"🏆":l.ic)+'</div><h2>'+(won?"Victoire !":"Pas cette fois")+'</h2><div class="score">'+S.score+'</div><p>points · objectif '+l.t+'</p><p style="color:var(--ink)">'+msg+'</p><div class="row"><div><b>'+S.good+'</b><span>bonnes réponses</span></div><div><b>'+S.max+'</b><span>meilleure série</span></div></div></div><button class="cta" id="again">'+(won&&nx?"Ligue suivante":"Rejouer")+'</button><button class="cta ghost" id="mn">Toutes les ligues</button>';
+  document.getElementById("again").onclick=function(){(won&&nx)?compRules(i+1):startComp(i)};
+  document.getElementById("mn").onclick=compMenu;
+}
 function seen(){try{return localStorage.getItem("qe-seen")==="1"}catch(e){return false}}
 function intro(i){
   var P=[
@@ -346,8 +422,69 @@ function intro(i){
   document.getElementById("nx").onclick=function(){last?done():intro(i+1)};
   if(i)document.getElementById("pv").onclick=function(){intro(i-1)};
 }
-CATS.push({id:"mix",n:"Mix surprise",d:"Tous les thèmes mélangés",c:"#F77F00",q:[].concat.apply([],CATS.map(function(c){return c.q}))});
-var IC={ci:"🐘",af:"🌍",sp:"⚽",it:"💻",hi:"📜",cg:"💡",mu:"🎵"};
+(function(){
+  function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+  function others(pool,c,n){var p=shuffle(pool),o=[];for(var i=0;i<p.length&&o.length<n;i++){if(p[i]!==c&&o.indexOf(p[i])<0)o.push(p[i])}return o}
+  function mk(q,c,pool){var o=shuffle(others(pool,c,3).concat([c]));return[q,o,o.indexOf(c)]}
+  function rows(t,d){return t.split(d).map(function(x){return x.split("|")})}
+  function uniq(a){var m={};return a.filter(function(q){if(m[q[0]])return false;m[q[0]]=1;return true})}
+  function cat(id){return CATS.filter(function(c){return c.id===id})[0]}
+  var W={
+   A:"Algérie|Alger,Angola|Luanda,Bénin|Porto-Novo,Botswana|Gaborone,Burkina Faso|Ouagadougou,Cameroun|Yaoundé,Cap-Vert|Praia,Centrafrique|Bangui,Comores|Moroni,Congo|Brazzaville,RD Congo|Kinshasa,Côte d’Ivoire|Yamoussoukro,Djibouti|Djibouti,Égypte|Le Caire,Érythrée|Asmara,Éthiopie|Addis-Abeba,Gabon|Libreville,Gambie|Banjul,Ghana|Accra,Guinée|Conakry,Guinée-Bissau|Bissau,Kenya|Nairobi,Lesotho|Maseru,Libéria|Monrovia,Libye|Tripoli,Madagascar|Antananarivo,Malawi|Lilongwe,Mali|Bamako,Maroc|Rabat,Maurice|Port-Louis,Mauritanie|Nouakchott,Mozambique|Maputo,Namibie|Windhoek,Niger|Niamey,Nigeria|Abuja,Ouganda|Kampala,Rwanda|Kigali,Sénégal|Dakar,Seychelles|Victoria,Sierra Leone|Freetown,Somalie|Mogadiscio,Soudan|Khartoum,Soudan du Sud|Juba,Tanzanie|Dodoma,Tchad|N’Djamena,Togo|Lomé,Tunisie|Tunis,Zambie|Lusaka,Zimbabwe|Harare,Sao Tomé-et-Principe|São Tomé",
+   E:"France|Paris,Allemagne|Berlin,Italie|Rome,Espagne|Madrid,Portugal|Lisbonne,Royaume-Uni|Londres,Irlande|Dublin,Belgique|Bruxelles,Pays-Bas|Amsterdam,Luxembourg|Luxembourg,Suisse|Berne,Autriche|Vienne,Pologne|Varsovie,Tchéquie|Prague,Slovaquie|Bratislava,Hongrie|Budapest,Roumanie|Bucarest,Bulgarie|Sofia,Grèce|Athènes,Croatie|Zagreb,Serbie|Belgrade,Slovénie|Ljubljana,Bosnie-Herzégovine|Sarajevo,Albanie|Tirana,Macédoine du Nord|Skopje,Monténégro|Podgorica,Danemark|Copenhague,Suède|Stockholm,Norvège|Oslo,Finlande|Helsinki,Islande|Reykjavik,Estonie|Tallinn,Lettonie|Riga,Lituanie|Vilnius,Ukraine|Kiev,Biélorussie|Minsk,Moldavie|Chisinau,Russie|Moscou,Malte|La Valette,Chypre|Nicosie",
+   S:"Chine|Pékin,Japon|Tokyo,Corée du Sud|Séoul,Corée du Nord|Pyongyang,Mongolie|Oulan-Bator,Inde|New Delhi,Pakistan|Islamabad,Bangladesh|Dacca,Népal|Katmandou,Bhoutan|Thimphou,Afghanistan|Kaboul,Iran|Téhéran,Irak|Bagdad,Syrie|Damas,Liban|Beyrouth,Jordanie|Amman,Arabie saoudite|Riyad,Yémen|Sanaa,Oman|Mascate,Émirats arabes unis|Abou Dabi,Qatar|Doha,Koweït|Koweït,Bahreïn|Manama,Turquie|Ankara,Géorgie|Tbilissi,Arménie|Erevan,Azerbaïdjan|Bakou,Kazakhstan|Astana,Ouzbékistan|Tachkent,Turkménistan|Achgabat,Kirghizistan|Bichkek,Tadjikistan|Douchanbé,Thaïlande|Bangkok,Vietnam|Hanoï,Laos|Vientiane,Cambodge|Phnom Penh,Birmanie|Naypyidaw,Malaisie|Kuala Lumpur,Singapour|Singapour,Indonésie|Jakarta,Philippines|Manille,Brunei|Bandar Seri Begawan",
+   M:"États-Unis|Washington,Canada|Ottawa,Mexique|Mexico,Guatemala|Guatemala,Belize|Belmopan,Honduras|Tegucigalpa,Salvador|San Salvador,Nicaragua|Managua,Costa Rica|San José,Panama|Panama,Cuba|La Havane,Haïti|Port-au-Prince,République dominicaine|Saint-Domingue,Jamaïque|Kingston,Colombie|Bogota,Venezuela|Caracas,Équateur|Quito,Pérou|Lima,Brésil|Brasilia,Paraguay|Asunción,Uruguay|Montevideo,Argentine|Buenos Aires,Chili|Santiago,Guyana|Georgetown,Suriname|Paramaribo,Trinité-et-Tobago|Port-d’Espagne,Bahamas|Nassau,Barbade|Bridgetown",
+   O:"Australie|Canberra,Nouvelle-Zélande|Wellington,Papouasie-Nouvelle-Guinée|Port Moresby,Fidji|Suva,Samoa|Apia,Tonga|Nukuʻalofa,Vanuatu|Port-Vila,Îles Salomon|Honiara"};
+  var NAME={A:"Afrique",E:"Europe",S:"Asie",M:"Amériques",O:"Océanie"},skip="Égypte Turquie Géorgie Arménie Azerbaïdjan Kazakhstan Russie Chypre",allCap=[],cap=[],cont=[];
+  Object.keys(W).forEach(function(g){rows(W[g],",").forEach(function(r){allCap.push(r[1])})});
+  Object.keys(W).forEach(function(g){
+    var pairs=rows(W[g],","),caps=pairs.map(function(r){return r[1]}),names=pairs.map(function(r){return r[0]});
+    pairs.forEach(function(r){
+      cap.push(mk("« "+r[0]+" » : quelle est sa capitale ?",r[1],caps.length>6?caps:allCap));
+      cap.push(mk("« "+r[1]+" » est la capitale de quel pays ?",r[0],names.length>6?names:rows(W.A,",").map(function(x){return x[0]})));
+      if(skip.indexOf(r[0])<0)cont.push(mk("Sur quel continent se trouve « "+r[0]+" » ?",NAME[g],Object.keys(NAME).map(function(k){return NAME[k]})));
+    });
+  });
+  var elem=[],E=rows("Hydrogène|H,Hélium|He,Lithium|Li,Béryllium|Be,Bore|B,Carbone|C,Azote|N,Oxygène|O,Fluor|F,Néon|Ne,Sodium|Na,Magnésium|Mg,Aluminium|Al,Silicium|Si,Phosphore|P,Soufre|S,Chlore|Cl,Argon|Ar,Potassium|K,Calcium|Ca,Titane|Ti,Vanadium|V,Chrome|Cr,Manganèse|Mn,Fer|Fe,Cobalt|Co,Nickel|Ni,Cuivre|Cu,Zinc|Zn,Gallium|Ga,Arsenic|As,Brome|Br,Krypton|Kr,Strontium|Sr,Argent|Ag,Étain|Sn,Iode|I,Xénon|Xe,Baryum|Ba,Tungstène|W,Platine|Pt,Or|Au,Mercure|Hg,Plomb|Pb,Radon|Rn,Radium|Ra,Uranium|U,Cadmium|Cd,Antimoine|Sb,Césium|Cs,Zirconium|Zr,Molybdène|Mo",","),syms=E.map(function(r){return r[1]}),nms=E.map(function(r){return r[0]});
+  E.forEach(function(r){elem.push(mk("Quel est le symbole chimique de l’élément « "+r[0]+" » ?",r[1],syms));elem.push(mk("Quel élément chimique a pour symbole « "+r[1]+" » ?",r[0],nms))});
+  var ind=[],I=rows("Ghana|1957,Guinée|1958,Côte d’Ivoire|1960,Sénégal|1960,Mali|1960,Burkina Faso|1960,Niger|1960,Bénin|1960,Togo|1960,Cameroun|1960,Nigeria|1960,Madagascar|1960,RD Congo|1960,Congo|1960,Gabon|1960,Tchad|1960,Centrafrique|1960,Mauritanie|1960,Somalie|1960,Sierra Leone|1961,Tanzanie|1961,Algérie|1962,Ouganda|1962,Rwanda|1962,Burundi|1962,Kenya|1963,Malawi|1964,Zambie|1964,Gambie|1965,Botswana|1966,Lesotho|1966,Maurice|1968,Guinée équatoriale|1968,Mozambique|1975,Angola|1975,Cap-Vert|1975,Comores|1975,Sao Tomé-et-Principe|1975,Seychelles|1976,Djibouti|1977,Zimbabwe|1980,Namibie|1990,Érythrée|1993,Soudan du Sud|2011,Maroc|1956,Tunisie|1956,Soudan|1956,Libye|1951",",");
+  function years(y){var o=[],d=shuffle([-10,-7,-5,-4,-3,-2,-1,1,2,3,4,5,7,10]);for(var i=0;i<d.length&&o.length<3;i++)o.push(String(+y+d[i]));return o}
+  function yq(q,y){var o=shuffle(years(y).concat([y]));return[q,o,o.indexOf(y)]}
+  I.forEach(function(r){ind.push(yq("En quelle année « "+r[0]+" » est-il devenu indépendant ?",r[1]))});
+  var his=[],D=rows("la prise de la Bastille|1789;le couronnement de Napoléon Ier|1804;la bataille de Waterloo|1815;l’abolition définitive de l’esclavage en France|1848;le début de la guerre de Sécession américaine|1861;la conférence de Berlin sur le partage de l’Afrique|1884;le naufrage du Titanic|1912;le début de la Première Guerre mondiale|1914;la révolution russe|1917;la fin de la Première Guerre mondiale|1918;le krach boursier de Wall Street|1929;le début de la Seconde Guerre mondiale|1939;la fin de la Seconde Guerre mondiale|1945;la création de l’ONU|1945;l’indépendance de l’Inde|1947;la construction du mur de Berlin|1961;le premier pas de l’homme sur la Lune|1969;la chute du mur de Berlin|1989;la libération de Nelson Mandela|1990;la dissolution de l’URSS|1991;l’élection de Nelson Mandela à la présidence|1994;les attentats du 11 septembre|2001;l’arrivée de Christophe Colomb en Amérique|1492;la déclaration d’indépendance des États-Unis|1776;la bataille d’Austerlitz|1805;l’ouverture du canal de Suez|1869;la proclamation de l’Empire allemand|1871;la création de l’Organisation de l’unité africaine|1963;la création de l’Union africaine|2002;la mort de Félix Houphouët-Boigny|1993;l’indépendance de la Côte d’Ivoire|1960;la première Coupe du monde de football|1930;les premiers Jeux olympiques modernes|1896;la découverte de la pénicilline|1928;l’invention du téléphone par Bell|1876;le premier vol des frères Wright|1903;le lancement du satellite Spoutnik|1957;la mort de Napoléon|1821;la proclamation de la Première République française|1792;la bataille de Hastings|1066;la prise de Constantinople par les Ottomans|1453;le couronnement de Charlemagne comme empereur|800",";");
+  D.forEach(function(r){his.push(yq("En quelle année : "+r[0]+" ?",r[1]))});
+  var net=[],P=rows("HTTP|80,HTTPS|443,SSH|22,FTP|21,SMTP|25,DNS|53,POP3|110,IMAP|143,RDP|3389,Telnet|23,NTP|123,SNMP|161,MySQL|3306,PostgreSQL|5432,SMB|445,LDAP|389,IMAPS|993",","),ports=P.map(function(r){return r[1]}),prot=P.map(function(r){return r[0]});
+  P.forEach(function(r){net.push(mk("Quel est le port par défaut du protocole "+r[0]+" ?",r[1],ports));net.push(mk("Quel protocole utilise par défaut le port "+r[1]+" ?",r[0],prot))});
+  var A=rows("SSH|Secure Shell,SSL|Secure Sockets Layer,TLS|Transport Layer Security,VPN|Virtual Private Network,WAN|Wide Area Network,DNS|Domain Name System,DHCP|Dynamic Host Configuration Protocol,FTP|File Transfer Protocol,SQL|Structured Query Language,HTML|HyperText Markup Language,CSS|Cascading Style Sheets,API|Application Programming Interface,GPU|Graphics Processing Unit,SSD|Solid State Drive,HDD|Hard Disk Drive,ROM|Read-Only Memory,BIOS|Basic Input/Output System,NAT|Network Address Translation,VLAN|Virtual Local Area Network,ARP|Address Resolution Protocol,ICMP|Internet Control Message Protocol,TCP|Transmission Control Protocol,UDP|User Datagram Protocol,ISP|Internet Service Provider,SMTP|Simple Mail Transfer Protocol,SNMP|Simple Network Management Protocol,IoT|Internet of Things,OSI|Open Systems Interconnection,JSON|JavaScript Object Notation",","),mean=A.map(function(r){return r[1]});
+  A.forEach(function(r){net.push(mk("Que signifie « "+r[0]+" » en informatique ?",r[1],mean))});
+  // --- calcul mental et logique (générés) ---
+  var T={};
+  function nq(q,c){var o=[String(c)],d=shuffle([-10,-5,-3,-2,-1,1,2,3,5,10,-20,20]);for(var i=0;i<d.length&&o.length<4;i++){var v=c+d[i];if(v>=0&&o.indexOf(String(v))<0)o.push(String(v))}for(var k=1;o.length<4;k++)o.push(String(c+100+k));o=shuffle(o);return[q,o,o.indexOf(String(c))]}
+  function bq(q,c){var o=[c],g=0;while(o.length<4&&g++<60){var a=c.split(""),j=rnd(1,a.length-1);a[j]=a[j]==="0"?"1":"0";var v=a.join("");if(o.indexOf(v)<0)o.push(v)}o=shuffle(o);return[q,o,o.indexOf(c)]}
+  function add(a,l){if(!T[a[0]]){T[a[0]]=1;l.push(a)}}
+  var hardBin=[],math=[],n,x,y,i;
+  for(i=0;i<500&&hardBin.length<150;i++){n=rnd(16,255);add(i%2?nq("Quelle est la valeur décimale du nombre binaire "+n.toString(2)+" ?",n):bq("Quelle est l’écriture binaire du nombre "+n+" ?",n.toString(2)),hardBin)}
+  for(i=0;i<20000&&math.length<1000;i++){
+    var t=i%8;
+    if(t===0){x=rnd(21,99);y=rnd(21,99);add(nq("Combien font "+x+" + "+y+" ?",x+y),math)}
+    else if(t===1){x=rnd(60,150);y=rnd(11,59);add(nq("Combien font "+x+" − "+y+" ?",x-y),math)}
+    else if(t===2){x=rnd(6,19);y=rnd(6,12);add(nq("Combien font "+x+" × "+y+" ?",x*y),math)}
+    else if(t===3){var p=[5,10,15,20,25,30,40,50,60,75][rnd(0,9)],b=20*rnd(2,30);if(p*b%100===0)add(nq("Combien font "+p+" % de "+b+" ?",p*b/100),math)}
+    else if(t===4){n=rnd(6,40);add(i%16<8?nq("Quel est le carré de "+n+" ?",n*n):nq("Quelle est la racine carrée de "+n*n+" ?",n),math)}
+    else if(t===5){x=rnd(1,30);y=rnd(2,9);add(nq("Complète la suite : "+x+", "+(x+y)+", "+(x+2*y)+", "+(x+3*y)+", ?",x+4*y),math)}
+    else if(t===6){x=rnd(1,6);y=rnd(2,3);add(nq("Complète la suite : "+x+", "+x*y+", "+x*y*y+", "+x*y*y*y+", ?",x*y*y*y*y),math)}
+    else{n=rnd(8,63);add(i%16<8?nq("Quelle est la valeur décimale du nombre binaire "+n.toString(2)+" ?",n):bq("Quelle est l’écriture binaire du nombre "+n+" ?",n.toString(2)),math)}
+  }
+  var ci=cat("hi");ci.q=ci.q.concat(his,ind);
+  var it=cat("it");it.q=it.q.concat(net);
+  HARD=uniq(HARD.concat(his,ind,net,hardBin));
+  CATS.push({id:"cap",n:"Capitales du monde",d:"Pays et villes, tous les continents",c:"#1E9E8E",q:cap});
+  CATS.push({id:"ch",n:"Éléments chimiques",d:"Symboles et noms",c:"#7A5CC8",q:elem});
+  CATS.push({id:"geo",n:"Continents",d:"Où se trouve quel pays ?",c:"#2B8A3E",q:cont});
+  CATS.push({id:"cal",n:"Calcul & logique",d:"Calcul mental, binaire, suites",c:"#E8590C",q:math});
+})();
+CATS.push({id:"mix",n:"Mix surprise",d:"Tous les thèmes mélangés",c:"#F77F00",q:[].concat.apply([],CATS.filter(function(c){return c.id!=="cal"}).map(function(c){return c.q}))});
+var IC={ci:"🐘",af:"🌍",sp:"⚽",it:"💻",hi:"📜",cg:"💡",mu:"🎵",cap:"🗺️",ch:"⚗️",geo:"🧭",cal:"🧮"};
 function home(){
   clearInterval(S.t);
   var main=CATS.filter(function(c){return c.id!=="mix"}),nq=0;
@@ -356,6 +493,7 @@ function home(){
   +'<div class="hero"><div><h1>Prêt pour le défi ?</h1><p>Réponds vite, gagne gros.</p></div><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="bg" cx="48" cy="48" r="36" fill="none" stroke-width="7"/><circle class="fg" cx="48" cy="48" r="36" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M52 24 L34 52 L47 52 L42 72 L62 42 L49 42 Z" fill="#fff"/></svg></div>'
   +'<div class="stats"><div><b>Zéro</b><span>répétition</span></div><div><b>'+main.length+'</b><span>thèmes</span></div><div><b>8 s</b><span>par question</span></div></div>'
   +'<div class="seg"><button class="'+(MODE==="solo"?"on":"")+'" data-m="solo">Solo</button><button class="'+(MODE==="multi"?"on":"")+'" data-m="multi">Multijoueur</button></div>'
+  +'<button class="cmpb" id="cmp"><span style="font-size:1.8rem">🏆</span><span><b>Compétition</b><small>Questions difficiles · 10 secondes · ligues</small></span></button>'
   +'<button class="mixb" data-id="mix"><span style="font-size:1.8rem">⚡</span><span><b>Mix surprise</b><small>Des questions de tous les thèmes</small></span></button>'
   +'<p style="margin:18px 0 0">Ou choisis un thème :</p><div class="grid">';
   main.forEach(function(c){var r=best(c.id);h+='<button class="tile" style="--c:'+c.c+'" data-id="'+c.id+'"><span class="ic">'+IC[c.id]+'</span><b>'+c.n+'</b><small>'+c.d+'</small>'+(r?'<em>Record : '+r+' pts</em>':'')+'</button>'});
@@ -363,18 +501,20 @@ function home(){
   app.querySelectorAll(".tile,.mixb").forEach(function(el){el.onclick=function(){MODE==="multi"?setup(el.dataset.id):start(el.dataset.id)}});
   app.querySelectorAll(".seg button").forEach(function(el){el.onclick=function(){MODE=el.dataset.m;home()}});
   document.getElementById("mt").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("qe-mute",MUTE?"1":"0")}catch(e){}if(!MUTE)snd("ok");home()};
-  document.getElementById("lb").onclick=showBoard;document.getElementById("hp").onclick=function(){intro(0)};
+  document.getElementById("lb").onclick=showBoard;document.getElementById("cmp").onclick=compMenu;document.getElementById("hp").onclick=function(){intro(0)};
 }
-function getUsed(){try{return JSON.parse(localStorage.getItem("qe-used"))||[]}catch(e){return[]}}
-function pickQs(c){
-  var used=getUsed(),fresh=c.q.filter(function(q){return used.indexOf(q[0])<0}),out=shuffle(fresh);
-  if(out.length>=ROUND){out=out.slice(0,ROUND)}
+function hk(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return(h>>>0).toString(36)}
+function getUsed(){try{var a=JSON.parse(localStorage.getItem("qe-used2"))||[],o={};a.forEach(function(k){o[k]=1});return o}catch(e){return{}}}
+function pickQs(c,n){
+  n=n||ROUND;
+  var used=getUsed(),out=shuffle(c.q.filter(function(q){return !used[hk(q[0])]}));
+  if(out.length>=n){out=out.slice(0,n)}
   else{
-    out=out.concat(shuffle(c.q.filter(function(q){return out.indexOf(q)<0}))).slice(0,ROUND);
-    used=used.filter(function(t){return !c.q.some(function(q){return q[0]===t})});
+    out=out.concat(shuffle(c.q.filter(function(q){return out.indexOf(q)<0}))).slice(0,n);
+    c.q.forEach(function(q){delete used[hk(q[0])]});
   }
-  out.forEach(function(q){if(used.indexOf(q[0])<0)used.push(q[0])});
-  try{localStorage.setItem("qe-used",JSON.stringify(used))}catch(e){}
+  out.forEach(function(q){used[hk(q[0])]=1});
+  try{localStorage.setItem("qe-used2",JSON.stringify(Object.keys(used)))}catch(e){}
   return out;
 }
 function start(id,qs,duel){
@@ -384,7 +524,7 @@ function start(id,qs,duel){
 }
 function ask(){
   var q=S.qs[S.i],opts=shuffle(q[1].map(function(t,k){return{t:t,ok:k===q[2]}}));
-  S.opts=opts;S.done=false;S.left=TIME;S.tk=0;
+  S.opts=opts;S.done=false;S.left=S.time||TIME;S.tk=0;
   var h='<div class="top"><span>'+(S.duel?esc(D.names[D.p]):S.cat.n)+'</span><span>Question '+(S.i+1)+'</span><span>'+S.score+' pts</span></div><div class="bar"><i id="bar"></i></div><p class="q" style="color:var(--ink)">'+q[0]+'</p><div class="opts">';
   opts.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'"><i>'+"ABCD"[k]+'</i><span>'+o.t+'</span></button>'});
   app.innerHTML=h+'</div><div id="next"></div>';
@@ -392,7 +532,7 @@ function ask(){
   clearInterval(S.t);
   S.t=setInterval(function(){
     S.left-=.1;var tk=Math.ceil(S.left);if(tk<=3&&tk>0&&tk!==S.tk){S.tk=tk;snd("tick")}
-    var b=document.getElementById("bar");if(b)b.style.width=Math.max(0,S.left/TIME*100)+"%";if(b)b.style.background=S.left<=3?"var(--ko)":"";
+    var b=document.getElementById("bar");if(b)b.style.width=Math.max(0,S.left/(S.time||TIME)*100)+"%";if(b)b.style.background=S.left<=3?"var(--ko)":"";
     if(S.left<=0){pick(-1)}
   },100);
 }
@@ -401,12 +541,12 @@ function pick(k){
   var btns=app.querySelectorAll(".opt"),right=false;
   btns.forEach(function(b,j){b.disabled=true;if(S.opts[j].ok)b.classList.add("ok");else if(j===k)b.classList.add("ko")});
   if(k>=0&&S.opts[k].ok){right=true;S.good++;S.streak++;S.max=Math.max(S.max,S.streak);S.score+=10+Math.ceil(S.left)}else{S.streak=0}
-  snd(right?"ok":"ko");var last=S.i===ROUND-1;
+  snd(right?"ok":"ko");var last=S.i===S.qs.length-1;
   document.getElementById("next").innerHTML='<button class="cta" id="go">'+(last?"Voir mon score":"Question suivante")+'</button>';
   var go=document.getElementById("go");go.focus();
   go.onclick=function(){if(last)end();else{S.i++;ask()}};
 }
-function end(){if(S.duel){duelEnd();return}
+function end(){if(S.comp){compEnd();return}if(S.duel){duelEnd();return}
   var b=best(S.cat.id),isNew=S.score>b;snd(S.good>=5?"win":"end");if(isNew)saveBest(S.cat.id,S.score);
   var msg=S.good>=7?"Excellent, tu es une vraie encyclopédie !":S.good>=5?"Bien joué, encore un effort pour le sommet.":S.good>=3?"C’est un début, rejoue pour progresser.":"Rejoue, tu vas vite t’améliorer.";
   app.innerHTML='<h2>'+S.cat.n+'</h2><div class="score">'+S.score+'</div><p>points'+(isNew?' · nouveau record !':' · record : '+b)+'</p><p style="color:var(--ink)">'+msg+'</p><div class="row"><div><b>'+S.good+'</b><span>bonnes réponses</span></div><div><b>'+S.max+'</b><span>meilleure série</span></div></div><input id="nm" maxlength="14" placeholder="Ton prénom" value="'+esc(lastName())+'"><button class="cta" id="sv">Enregistrer au classement</button><button class="cta ghost" id="again">Rejouer</button><button class="cta ghost" id="menu">Changer de catégorie</button>';
