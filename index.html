@@ -94,6 +94,13 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .lg2{width:100%;display:flex;align-items:center;gap:14px;font:inherit;color:inherit;text-align:left;background:var(--surf);border:1.5px solid var(--line);border-left:8px solid var(--c);border-radius:6px 16px 16px 6px;padding:16px;margin-bottom:10px;cursor:pointer}
 .lg2[disabled]{opacity:.5;cursor:default}.lg2 .ic{font-size:1.8rem}.lg2 b{display:block;font-size:1.1rem}.lg2 small{color:var(--mute)}
 .lg2 em{margin-left:auto;font-style:normal;font-weight:800;color:var(--c);white-space:nowrap}
+.codebox{font-size:2.6rem;font-weight:800;letter-spacing:.18em;text-align:center;background:var(--surf);border:2px dashed var(--orange);border-radius:16px;padding:18px;margin:14px 0;color:var(--orange)}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surf);border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;font-weight:700}
+.pl i{width:10px;height:10px;border-radius:50%;background:var(--green)}.pl small{color:var(--mute);font-weight:400}
+.rank.me{border-color:var(--orange)}
+.wait{margin:14px 0 0;text-align:center;color:var(--mute);font-weight:700}
+a.cta{display:block;text-align:center;text-decoration:none}
+.cta[disabled]{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -405,12 +412,238 @@ function compEnd(){
   document.getElementById("again").onclick=function(){(won&&nx)?compRules(i+1):startComp(i)};
   document.getElementById("mn").onclick=compMenu;
 }
+var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081"];
+var N=null,ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function uid(){return Math.random().toString(36).slice(2,10)}
+function mq(url,cb){
+  var ws,buf=new Uint8Array(0),done=false,ping,timer,c={},enc=new TextEncoder(),dec=new TextDecoder(),pid=1;
+  function B(a){return new Uint8Array(a)}
+  function cat(l){var n=0,o,p=0;l.forEach(function(x){n+=x.length});o=new Uint8Array(n);l.forEach(function(x){o.set(x,p);p+=x.length});return o}
+  function S2(t){var b=enc.encode(t);return cat([B([b.length>>8,b.length&255]),b])}
+  function RL(n){var o=[],d;do{d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return B(o)}
+  function pk(h,body){return cat([B([h]),RL(body.length),body])}
+  function snd2(p){if(ws&&ws.readyState===1)ws.send(p)}
+  c.pub=function(t,x){snd2(pk(0x30,cat([S2(t),enc.encode(x)])))};
+  c.sub=function(t){snd2(pk(0x82,cat([B([pid>>8,pid&255]),S2(t),B([0])])));pid++};
+  c.close=function(){c.closed=true;clearInterval(ping);clearTimeout(timer);try{snd2(B([0xE0,0]));ws.close()}catch(e){}};
+  try{ws=new WebSocket(url,"mqtt")}catch(e){cb("error");return}
+  ws.binaryType="arraybuffer";
+  timer=setTimeout(function(){if(!done){done=true;try{ws.close()}catch(e){}cb("timeout")}},6000);
+  ws.onopen=function(){snd2(pk(0x10,cat([B([0,4,77,81,84,84,4,2,0,30]),S2("mr"+uid())])))};
+  ws.onmessage=function(ev){
+    buf=cat([buf,new Uint8Array(ev.data)]);
+    while(buf.length>=2){
+      var i=1,len=0,m=1,b,h=buf[0];
+      do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*m;m*=128}while(b&128);
+      if(buf.length<i+len)return;
+      var body=buf.slice(i,i+len);buf=buf.slice(i+len);
+      if(h>>4===2){if(!done){done=true;clearTimeout(timer);if(body[1]===0){ping=setInterval(function(){snd2(B([0xC0,0]))},20000);cb(null,c)}else cb("refused")}}
+      else if(h>>4===3){var tl=(body[0]<<8)|body[1];if(c.onmessage)c.onmessage(dec.decode(body.slice(2+tl)))}
+    }
+  };
+  ws.onerror=function(){if(!done){done=true;clearTimeout(timer);cb("error")}};
+  ws.onclose=function(){clearInterval(ping);if(!done){done=true;clearTimeout(timer);cb("closed")}else if(!c.closed&&c.onclose)c.onclose()};
+}
+function netConnect(idx,cb){
+  var list=idx==null?BROKERS.map(function(x,k){return k}):[idx],k=0;
+  (function next(){if(k>=list.length){cb("fail");return}var j=list[k++];mq(BROKERS[j],function(err,c){if(err)next();else cb(null,c,j)})})();
+}
+function netSend(m,twice){
+  if(!N||!N.c)return;m.from=N.id;var t=JSON.stringify(m);N.c.pub(N.topic,t);
+  if(twice)setTimeout(function(){if(N&&N.c&&!N.c.closed)N.c.pub(N.topic,t)},500);
+}
+function netLeave(){
+  if(!N)return;var o=N;N=null;clearInterval(o.hb);clearTimeout(o.to);
+  try{var m={t:o.host?"close":"bye",from:o.id};o.c.pub(o.topic,JSON.stringify(m))}catch(e){}
+  setTimeout(function(){try{o.c.close()}catch(e){}},400);
+}
+function netErr(msg){
+  netLeave();clearInterval(S.t);
+  app.innerHTML='<h2>Oups</h2><p>'+msg+'</p><button class="cta" id="bk">Retour à l’accueil</button>';
+  document.getElementById("bk").onclick=home;
+}
+function onClose(){
+  if(!N||N.state==="done")return;
+  N.tries=(N.tries||0)+1;
+  if(N.tries>3){netErr("Connexion perdue. Vérifie ta connexion internet et recommence.");return}
+  var o=N;netConnect(o.bi,function(err,c){
+    if(err||N!==o){if(N===o)netErr("Connexion perdue. Vérifie ta connexion internet et recommence.");return}
+    o.c=c;c.onmessage=o.host?hostMsg:cliMsg;c.onclose=onClose;c.sub(o.topic);
+  });
+}
+function rcode(idx){var s2=String(idx+1);for(var i=0;i<5;i++)s2+=ALPHA[Math.floor(Math.random()*ALPHA.length)];return s2}
+function allIn(){return N.players.every(function(p){return p.gone||N.ansd[p.id]})}
+function broadcastLobby(){netSend({t:"lobby",host:N.id,players:N.players.map(function(p){return{id:p.id,name:p.name}}),cat:N.catName,time:N.time,max:N.max})}
+function jump(i){S.i=i;ask()}
+function startOnline(qs,time,i){
+  N.qs=qs;N.state="play";N.view="play";
+  S={cat:{id:"net",n:N.catName},qs:qs,online:true,duel:false,i:i||0,score:0,good:0,streak:0,max:0,left:time,time:time,done:false};
+  ask();
+}
+function arm(){clearTimeout(N.to);N.ansd={};N.to=setTimeout(advance,(N.time+3)*1000)}
+function advance(){
+  if(!N||N.state!=="play")return;clearTimeout(N.to);
+  if(N.i>=N.qs.length-1){finish();return}
+  N.i++;arm();netSend({t:"next",gid:N.gid,i:N.i},true);jump(N.i);
+}
+function finish(){
+  var rank=N.players.slice().sort(function(a,b){return b.score-a.score||b.good-a.good}).map(function(p){return{id:p.id,n:p.name,s:p.score,g:p.good}});
+  netSend({t:"end",gid:N.gid,rank:rank},true);showRank(rank);
+}
+function hostAns(id,i,score,good){
+  var p=N.players.filter(function(x){return x.id===id})[0];
+  if(!p||i!==N.i||N.state!=="play")return;
+  p.score=score;p.good=good;N.ansd[id]=true;
+  if(allIn())advance();
+}
+function netAns(){
+  if(N.host){hostAns(N.id,S.i,S.score,S.good)}
+  else netSend({t:"ans",i:S.i,score:S.score,good:S.good},true);
+}
+function showRank(rank){
+  clearInterval(S.t);clearTimeout(N.to);N.state="done";N.rank=rank;N.view="rank";
+  var me=rank.filter(function(r){return r.id===N.id})[0],tie=rank.length>1&&rank[0].s===rank[1].s;
+  var h='<h2>'+(tie?"Égalité en tête !":esc(rank[0].n)+" gagne la partie !")+'</h2><p>Classement final de la partie '+N.code+'</p>';
+  rank.forEach(function(x,j){h+='<div class="rank'+(x.id===N.id?' me':'')+'"><b>'+(j+1)+'</b><span>'+esc(x.n)+(x.id===N.id?' (toi)':'')+'<small>'+x.g+' bonnes réponses</small></span><em>'+x.s+' pts</em></div>'});
+  app.innerHTML=h+'<button class="cta" id="mn">Retour à l’accueil</button>';
+  document.getElementById("mn").onclick=home;
+  if(me)addScore(me.n,me.s,"En ligne · "+N.catName);
+  snd(me&&rank[0].id===me.id?"win":"end");
+}
+function hostMsg(t){
+  var m;try{m=JSON.parse(t)}catch(e){return}
+  if(!N||!m||m.from===N.id)return;
+  var p=N.players.filter(function(x){return x.id===m.from})[0];
+  if(p){p.seen=Date.now();p.gone=false}
+  if(m.t==="join"){
+    if(p){broadcastLobby();return}
+    if(N.state!=="lobby"){netSend({t:"deny",to:m.from,why:"Cette partie a déjà commencé."});return}
+    if(N.players.length>=N.max){netSend({t:"deny",to:m.from,why:"Cette partie est complète."});return}
+    N.players.push({id:m.from,name:String(m.name||"Joueur").slice(0,14),score:0,good:0,seen:Date.now(),gone:false});
+    broadcastLobby();if(N.view==="lobby")lobbyScreen();
+  }else if(m.t==="bye"&&p){
+    if(N.state==="lobby"){N.players=N.players.filter(function(x){return x!==p});broadcastLobby();if(N.view==="lobby")lobbyScreen()}
+    else{p.gone=true;if(N.state==="play"&&allIn())advance()}
+  }else if(m.t==="ans"&&p){hostAns(m.from,m.i,m.score,m.good)}
+  else if(m.t==="need"&&p){
+    if(N.state==="play")netSend({t:"start",gid:N.gid,qs:N.qs,time:N.time,i:N.i,to:m.from});
+    else if(N.state==="done")netSend({t:"end",gid:N.gid,rank:N.rank});
+  }
+}
+function cliMsg(t){
+  var m;try{m=JSON.parse(t)}catch(e){return}
+  if(!N||!m||m.from===N.id)return;
+  if(m.t==="deny"&&m.to===N.id){netErr(m.why);return}
+  if(m.t==="lobby"&&!N.hostId)N.hostId=m.from;
+  if(m.from!==N.hostId)return;
+  N.hostSeen=Date.now();
+  if(m.t==="lobby"){
+    clearTimeout(N.to);N.players=m.players;N.catName=m.cat;N.time=m.time;N.max=m.max;
+    if(N.state==="join")N.state="lobby";
+    if(N.state==="lobby")lobbyScreen();
+  }else if(m.t==="hb"){
+    if(m.st==="play"){if(N.state!=="play")netSend({t:"need"});else if(m.gid===N.gid&&S.i<m.i)jump(m.i)}
+    else if(m.st==="done"&&N.state!=="done"&&N.state!=="join")netSend({t:"need"});
+  }else if(m.t==="start"){
+    if((m.to&&m.to!==N.id)||N.state==="play"||N.state==="done")return;
+    N.gid=m.gid;N.time=m.time;startOnline(m.qs,m.time,m.i||0);
+  }else if(m.t==="next"){
+    if(N.state==="play"&&m.gid===N.gid&&m.i>S.i)jump(m.i);
+  }else if(m.t==="end"){
+    if(N.state!=="done")showRank(m.rank);
+  }else if(m.t==="close"){
+    if(N.state!=="done")netErr("L’organisateur a quitté la partie.");
+  }
+}
+function lobbyScreen(){
+  N.view="lobby";
+  var txt="Rejoins ma partie MindRush ! Code : "+N.code+" — "+location.origin+location.pathname+"?room="+N.code;
+  var h='<div class="skip" style="justify-content:flex-start"><button class="theme" id="lv">← Quitter</button></div><h2>Partie en ligne</h2><p>'+esc(N.catName)+' · '+N.time+' s par question · '+N.max+' joueurs maximum</p><div class="codebox">'+N.code+'</div>';
+  if(N.host)h+='<a class="cta" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Envoyer le code par WhatsApp</a><button class="cta ghost" id="cp">Copier le code</button>';
+  h+='<p style="margin:16px 0 8px">Joueurs connectés ('+N.players.length+') :</p>';
+  N.players.forEach(function(p){h+='<div class="pl"><i></i>'+esc(p.name)+(p.id===N.hostId?' <small>· organisateur</small>':'')+'</div>'});
+  if(N.host)h+='<button class="cta" id="st"'+(N.players.length<2?' disabled':'')+'>'+(N.players.length<2?"En attente d’un adversaire…":"Lancer la partie")+'</button>';
+  else h+='<p class="wait">En attente du lancement par l’organisateur…</p>';
+  app.innerHTML=h;
+  document.getElementById("lv").onclick=home;
+  if(N.host){
+    document.getElementById("st").onclick=hostStart;
+    document.getElementById("cp").onclick=function(){try{navigator.clipboard.writeText(N.code)}catch(e){}this.textContent="Code copié ✓"};
+  }
+}
+function hostStart(){
+  if(!N||N.state!=="lobby"||N.players.length<2)return;
+  N.state="play";N.gid=uid();N.qs=pickQs(N.cat);N.i=0;
+  N.players.forEach(function(p){p.score=0;p.good=0;p.gone=false});
+  netSend({t:"start",gid:N.gid,qs:N.qs,time:N.time,i:0},true);
+  startOnline(N.qs,N.time,0);arm();
+}
+function onlineCreate(catId){
+  var c=CATS.filter(function(x){return x.id===catId})[0],tm=10,mx=4,nm=lastName();
+  function draw(msg){
+    var h='<div class="skip" style="justify-content:flex-start"><button class="theme" id="bk">← Retour</button></div><h2>Créer une partie en ligne</h2><p>'+esc(c.n)+'. Tu reçois un code à envoyer à tes adversaires.</p><input id="nm" maxlength="14" placeholder="Ton prénom" value="'+esc(nm)+'"><p style="margin:10px 0 6px">Temps par question :</p><div class="seg">';
+    [10,15,20].forEach(function(v){h+='<button class="'+(v===tm?"on":"")+'" data-t="'+v+'">'+v+' s</button>'});
+    h+='</div><p style="margin:14px 0 6px">Nombre de joueurs maximum :</p><div class="seg">';
+    for(var k=2;k<=6;k++)h+='<button class="'+(k===mx?"on":"")+'" data-n="'+k+'">'+k+'</button>';
+    app.innerHTML=h+'</div><p class="wait" id="er">'+(msg||"")+'</p><button class="cta" id="mk">Créer la partie</button>';
+    document.getElementById("bk").onclick=home;
+    app.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){nm=document.getElementById("nm").value;tm=+b.dataset.t;draw()}});
+    app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){nm=document.getElementById("nm").value;mx=+b.dataset.n;draw()}});
+    document.getElementById("mk").onclick=function(){
+      nm=document.getElementById("nm").value.trim()||"Joueur";
+      try{localStorage.setItem("qe-name",nm)}catch(e){}
+      app.innerHTML='<h2>Connexion…</h2><p class="wait">Création de la partie, quelques secondes.</p>';
+      netConnect(null,function(err,cl,idx){
+        if(err){draw("Impossible de joindre le serveur. Vérifie ta connexion internet et réessaie.");return}
+        var id=uid();
+        N={host:true,id:id,hostId:id,name:nm,code:rcode(idx),c:cl,bi:idx,cat:c,catName:c.n,time:tm,max:mx,state:"lobby",view:"lobby",ansd:{},players:[{id:id,name:nm,score:0,good:0,seen:Date.now(),gone:false}]};
+        N.topic="mindrush/v1/"+N.code;cl.onmessage=hostMsg;cl.onclose=onClose;cl.sub(N.topic);
+        N.hb=setInterval(function(){
+          if(!N)return;netSend({t:"hb",st:N.state,gid:N.gid,i:N.i});
+          var now=Date.now();
+          N.players.slice().forEach(function(p){
+            if(p.id===N.id||p.gone||now-p.seen<=20000)return;
+            if(N.state==="lobby"){N.players=N.players.filter(function(x){return x!==p});broadcastLobby();if(N.view==="lobby")lobbyScreen()}
+            else{p.gone=true;if(N.state==="play"&&allIn())advance()}
+          });
+        },3000);
+        lobbyScreen();
+      });
+    };
+  }
+  draw();
+}
+function joinScreen(pre){
+  function draw(msg){
+    app.innerHTML='<div class="skip" style="justify-content:flex-start"><button class="theme" id="bk">← Retour</button></div><h2>Rejoindre une partie</h2><p>Entre le code reçu de l’organisateur.</p><input id="nm" maxlength="14" placeholder="Ton prénom" value="'+esc(lastName())+'"><input id="cd" maxlength="6" placeholder="CODE" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;text-align:center;font-weight:800" value="'+esc(pre||"")+'"><p class="wait" id="er">'+(msg||"")+'</p><button class="cta" id="jn2">Rejoindre</button>';
+    document.getElementById("bk").onclick=home;
+    document.getElementById("jn2").onclick=function(){
+      var nm=document.getElementById("nm").value.trim()||"Joueur",code=document.getElementById("cd").value.trim().toUpperCase(),idx=parseInt(code[0],10)-1;
+      if(!/^[0-9][A-Z2-9]{5}$/.test(code)||!(idx>=0&&idx<BROKERS.length)){draw("Code invalide : il contient 6 caractères.");return}
+      try{localStorage.setItem("qe-name",nm)}catch(e){}
+      app.innerHTML='<h2>Connexion…</h2><p class="wait">Recherche de la partie '+code+'.</p>';
+      netConnect(idx,function(err,cl){
+        if(err){draw("Impossible de joindre le serveur. Vérifie ta connexion internet et réessaie.");return}
+        N={host:false,id:uid(),name:nm,code:code,topic:"mindrush/v1/"+code,c:cl,bi:idx,players:[],state:"join",hostId:null,hostSeen:Date.now(),view:"join"};
+        cl.onmessage=cliMsg;cl.onclose=onClose;cl.sub(N.topic);
+        netSend({t:"join",name:nm},true);
+        N.to=setTimeout(function(){netErr("Aucune partie trouvée avec ce code. Vérifie le code ou demande à l’organisateur de recréer la partie.")},9000);
+        N.hb=setInterval(function(){
+          if(!N)return;netSend({t:"hb"});
+          if(N.state!=="done"&&N.state!=="join"&&Date.now()-N.hostSeen>20000)netErr("L’organisateur ne répond plus. La partie est interrompue.");
+        },4000);
+      });
+    };
+  }
+  draw();
+}
+window.addEventListener("pagehide",function(){if(N)netLeave()});
 function seen(){try{return localStorage.getItem("qe-seen")==="1"}catch(e){return false}}
 function intro(i){
   var P=[
     {e:"⏱️",t:"Le principe",l:[["⏱️","10 secondes","pour répondre à chaque question"],["❓","Toujours du nouveau","les questions déjà jouées ne reviennent pas avant d’avoir fait le tour"],["⭐","Des points","10 par bonne réponse, plus un bonus de vitesse"]]},
     {e:"🎯",t:"Notre objectif",l:[["📚","Apprendre en jouant","Côte d’Ivoire, Afrique, sport, sciences et plus"],["🧠","Devenir plus rapide","chaque partie entraîne ta mémoire"],["🏅","Devenir le meilleur","bats tes records et défie tes amis"]]},
-    {e:"🚀",t:"Ce que tu peux faire",l:[["🧩","7 thèmes et un Mix surprise","choisis ce qui t’inspire"],["👥","Multijoueur","de 2 à 6 joueurs, avec un temps au choix : 10, 15 ou 20 s"],["🏆","Classement et sons","tes records sont enregistrés, les sons sont réglables"]]}
+    {e:"🚀",t:"Ce que tu peux faire",l:[["🧩","7 thèmes et un Mix surprise","choisis ce qui t’inspire"],["👥","Multijoueur","en local ou à distance avec un code, de 2 à 6 joueurs"],["🏆","Classement et sons","tes records sont enregistrés, les sons sont réglables"]]}
   ],p=P[i],last=i===P.length-1;
   var h='<div class="skip"><button class="theme" id="sk"'+(last?' style="visibility:hidden"':'')+'>Passer</button></div><div class="ob"><div class="obe">'+p.e+'</div><h2>'+p.t+'</h2>';
   p.l.forEach(function(r){h+='<div class="obr"><span>'+r[0]+'</span><div><b>'+r[1]+'</b><small>'+r[2]+'</small></div></div>'});
@@ -486,22 +719,22 @@ function intro(i){
 CATS.push({id:"mix",n:"Mix surprise",d:"Tous les thèmes mélangés",c:"#F77F00",q:[].concat.apply([],CATS.filter(function(c){return c.id!=="cal"}).map(function(c){return c.q}))});
 var IC={ci:"🐘",af:"🌍",sp:"⚽",it:"💻",hi:"📜",cg:"💡",mu:"🎵",cap:"🗺️",ch:"⚗️",geo:"🧭",cal:"🧮"};
 function home(){
-  clearInterval(S.t);
+  clearInterval(S.t);if(N)netLeave();
   var main=CATS.filter(function(c){return c.id!=="mix"}),nq=0;
   main.forEach(function(c){nq+=c.q.length});
   var h='<header class="top2"><div class="lg">'+LOGO+'</div><div class="tt"><b>MindRush <em>V1</em></b><span>BY <strong>CHONWO ALLASSANE</strong></span></div><div class="acts"><button class="ic" id="mt" aria-label="Son">'+(MUTE?"🔇":"🔊")+'</button><button class="ic" id="hp" aria-label="Aide">❓</button><button class="badge" id="lb" aria-label="Classement">🏆 '+(topScore()||"")+'</button></div></header>'
   +'<div class="hero"><div><h1>Prêt pour le défi ?</h1><p>Réponds vite, gagne gros.</p></div><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="bg" cx="48" cy="48" r="36" fill="none" stroke-width="7"/><circle class="fg" cx="48" cy="48" r="36" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M52 24 L34 52 L47 52 L42 72 L62 42 L49 42 Z" fill="#fff"/></svg></div>'
   +'<div class="stats"><div><b>Zéro</b><span>répétition</span></div><div><b>'+main.length+'</b><span>thèmes</span></div><div><b>10 s</b><span>par question</span></div></div>'
-  +'<div class="seg"><button class="'+(MODE==="solo"?"on":"")+'" data-m="solo">Solo</button><button class="'+(MODE==="multi"?"on":"")+'" data-m="multi">Multijoueur</button></div>'
+  +'<div class="seg"><button class="'+(MODE==="solo"?"on":"")+'" data-m="solo">Solo</button><button class="'+(MODE==="multi"?"on":"")+'" data-m="multi">Multijoueur</button><button class="'+(MODE==="online"?"on":"")+'" data-m="online">En ligne</button></div>'+(MODE==="online"?'<button class="cta ghost" id="jn" style="margin-top:10px">🔑 Rejoindre avec un code</button><p style="margin:10px 0 0">Ou crée une partie : choisis un thème ci-dessous.</p>':'')
   +'<button class="cmpb" id="cmp"><span style="font-size:1.8rem">🏆</span><span><b>Compétition</b><small>Questions difficiles · 10 secondes · ligues</small></span></button>'
   +'<button class="mixb" data-id="mix"><span style="font-size:1.8rem">⚡</span><span><b>Mix surprise</b><small>Des questions de tous les thèmes</small></span></button>'
   +'<p style="margin:18px 0 0">Ou choisis un thème :</p><div class="grid">';
   main.forEach(function(c){var r=best(c.id);h+='<button class="tile" style="--c:'+c.c+'" data-id="'+c.id+'"><span class="ic">'+IC[c.id]+'</span><b>'+c.n+'</b><small>'+c.d+'</small>'+(r?'<em>Record : '+r+' pts</em>':'')+'</button>'});
   app.innerHTML=h+'</div><p class="foot">MindRush V1 · par Chonwo Allassane</p>';
-  app.querySelectorAll(".tile,.mixb").forEach(function(el){el.onclick=function(){MODE==="multi"?setup(el.dataset.id):start(el.dataset.id)}});
+  app.querySelectorAll(".tile,.mixb").forEach(function(el){el.onclick=function(){MODE==="online"?onlineCreate(el.dataset.id):MODE==="multi"?setup(el.dataset.id):start(el.dataset.id)}});
   app.querySelectorAll(".seg button").forEach(function(el){el.onclick=function(){MODE=el.dataset.m;home()}});
   document.getElementById("mt").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("qe-mute",MUTE?"1":"0")}catch(e){}if(!MUTE)snd("ok");home()};
-  document.getElementById("lb").onclick=showBoard;document.getElementById("cmp").onclick=compMenu;document.getElementById("hp").onclick=function(){intro(0)};
+  document.getElementById("lb").onclick=showBoard;document.getElementById("cmp").onclick=compMenu;var jn=document.getElementById("jn");if(jn)jn.onclick=function(){joinScreen("")};document.getElementById("hp").onclick=function(){intro(0)};
 }
 function hk(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return(h>>>0).toString(36)}
 function getUsed(){try{var a=JSON.parse(localStorage.getItem("qe-used2"))||[],o={};a.forEach(function(k){o[k]=1});return o}catch(e){return{}}}
@@ -542,6 +775,7 @@ function pick(k){
   btns.forEach(function(b,j){b.disabled=true;if(S.opts[j].ok)b.classList.add("ok");else if(j===k)b.classList.add("ko")});
   if(k>=0&&S.opts[k].ok){right=true;S.good++;S.streak++;S.max=Math.max(S.max,S.streak);S.score+=10+Math.ceil(S.left)}else{S.streak=0}
   snd(right?"ok":"ko");var last=S.i===S.qs.length-1;
+  if(S.online){netAns();document.getElementById("next").innerHTML='<p class="wait">En attente des autres joueurs…</p>';return}
   document.getElementById("next").innerHTML='<button class="cta" id="go">'+(last?"Voir mon score":"Question suivante")+'</button>';
   var go=document.getElementById("go");go.focus();
   go.onclick=function(){if(last)end();else{S.i++;ask()}};
@@ -554,6 +788,7 @@ function end(){if(S.comp){compEnd();return}if(S.duel){duelEnd();return}
   document.getElementById("menu").onclick=home;
 }
 seen()?home():intro(0);splash();
+var rm=/[?&]room=([0-9A-Za-z]{6})/.exec(location.search);if(rm)joinScreen(rm[1].toUpperCase());
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
