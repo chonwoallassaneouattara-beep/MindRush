@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MindRush</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B7A43"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#F2F6F1;--surf:#FFFFFF;--ink:#102A1C;--mute:#5B7165;--line:#D3DFD5;--green:#0B7A43;--orange:#F77F00;--ok:#0B7A43;--ko:#C8321F;--okbg:#DDF3E5;--kobg:#FBE1DC;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1F16;--surf:#142D21;--ink:#EAF4EC;--mute:#93AB9B;--line:#24432F;--green:#3DBE7A;--okbg:#14412A;--kobg:#4A1E18;--ok:#5ED394;--ko:#FF8A78}}
+:root[data-theme="dark"]{--bg:#0C1F16;--surf:#142D21;--ink:#EAF4EC;--mute:#93AB9B;--line:#24432F;--green:#3DBE7A;--okbg:#14412A;--kobg:#4A1E18;--ok:#5ED394;--ko:#FF8A78}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:2.6rem;line-height:1;margin:18px 0 10px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.5rem;margin:0 0 6px;font-weight:700}
+p{line-height:1.5;margin:0 0 14px;color:var(--mute)}
+.cats{display:grid;gap:10px;margin-top:22px}
+.cat{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surf);border:1.5px solid var(--line);border-left:8px solid var(--c);border-radius:6px 16px 16px 6px;padding:16px;cursor:pointer}
+.cat:active{transform:scale(.98)}
+.cat b{display:block;font-size:1.1rem}
+.cat small{color:var(--mute)}
+.cat .best{margin-left:auto;font-weight:700;color:var(--c);white-space:nowrap}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;width:100%;background:var(--orange);transition:width .1s linear}
+.q{font-size:1.45rem;line-height:1.25;font-weight:700;margin:0 0 20px;min-height:5.2rem}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-weight:500;font-size:1.05rem;text-align:left;color:inherit;background:var(--surf);border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;cursor:pointer}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opt.ko{background:var(--kobg);border-color:var(--ko);color:var(--ko);animation:shake .3s}
+.opt[disabled]{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cta{font:inherit;font-weight:700;font-size:1.1rem;border:0;border-radius:14px;padding:16px;width:100%;background:var(--orange);color:#1b1000;cursor:pointer;margin-top:18px}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+.score{font-size:5rem;font-weight:800;line-height:1;margin:18px 0 6px;color:var(--green)}
+.row{display:flex;gap:10px;margin:14px 0}
+.row div{flex:1;background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.row b{display:block;font-size:1.4rem}
+.row span{color:var(--mute);font-size:.9rem}
+.bar2{display:flex;justify-content:space-between}.rank{display:flex;align-items:center;gap:12px;background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}.rank b{width:1.6rem;font-size:1.2rem;color:var(--orange)}.rank span{flex:1;font-weight:700}.rank small{display:block;font-weight:400;color:var(--mute)}.rank em{font-style:normal;font-weight:800;color:var(--green)}.seg{display:flex;gap:6px;background:var(--line);border-radius:12px;padding:4px;margin-top:18px}.seg button{flex:1;font:inherit;font-weight:700;border:0;border-radius:9px;padding:10px;background:transparent;color:var(--mute);cursor:pointer}.seg button.on{background:var(--surf);color:var(--ink)}input{font:inherit;width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);margin-bottom:10px}.theme{background:none;border:0;font:inherit;color:var(--mute);cursor:pointer;padding:4px}
+@media (prefers-reduced-motion:reduce){.opt.ko{animation:none}.bar i{transition:none}}
+.hero{background:#0B7A43;color:#fff;border-radius:24px 24px 24px 6px;padding:22px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.hero h1{margin:0;font-size:2.7rem;color:#fff}
+.hero p{color:#CFEBD9;margin:6px 0 0;font-size:1.05rem}
+.ring{flex:none;width:96px;height:96px}
+.ring .bg{stroke:rgba(255,255,255,.25)}
+.ring .fg{stroke:#F77F00;stroke-dasharray:226;transform:rotate(-90deg);transform-origin:48px 48px;animation:rush 8s linear infinite}
+@keyframes rush{from{stroke-dashoffset:0}to{stroke-dashoffset:226}}
+.stats{display:flex;gap:8px;margin:12px 0 4px}
+.stats div{flex:1;text-align:center;background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-size:1.3rem;color:var(--orange)}
+.stats span{font-size:.85rem;color:var(--mute)}
+.mixb{width:100%;font:inherit;border:0;border-radius:16px;padding:16px;background:var(--orange);color:#1b1000;cursor:pointer;display:flex;align-items:center;gap:14px;text-align:left;margin-top:12px}
+.mixb b{font-size:1.2rem;display:block}
+.mixb small{font-size:.9rem}
+.mixb:active,.tile:active{transform:scale(.97)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tile{font:inherit;color:inherit;text-align:left;background:var(--surf);border:1.5px solid var(--line);border-radius:16px;padding:18px 14px 14px;cursor:pointer;position:relative;overflow:hidden;min-height:128px;display:flex;flex-direction:column;gap:4px}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c)}
+.tile .ic{font-size:1.8rem}
+.tile b{font-size:1.02rem;line-height:1.2}
+.tile small{color:var(--mute);font-size:.82rem;line-height:1.3}
+.tile em{font-style:normal;font-weight:800;color:var(--c);font-size:.85rem;margin-top:auto}
+.opt{display:flex;align-items:center;gap:12px}
+.opt i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.85rem}
+.skip{display:flex;justify-content:flex-end;min-height:34px}.ob{margin-top:8px}.obe{width:88px;height:88px;border-radius:26px 26px 26px 8px;background:#0B7A43;display:grid;place-items:center;font-size:2.6rem;margin-bottom:12px}.ob h2{font-size:1.9rem;margin:0 0 16px}.obr{display:flex;gap:14px;align-items:center;background:var(--surf);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}.obr>span{font-size:1.8rem;flex:none}.obr b{display:block;font-size:1.05rem}.obr small{color:var(--mute);font-size:.9rem;line-height:1.35}.dots{display:flex;gap:8px;justify-content:center;margin:20px 0 4px}.dots i{width:9px;height:9px;border-radius:99px;background:var(--line)}.dots i.on{width:26px;background:var(--orange)}
+@media (prefers-reduced-motion:reduce){.ring .fg{animation:none}}
+.top2{display:flex;align-items:center;gap:12px;padding:8px 0 12px;border-bottom:1.5px solid var(--line)}
+.top2 .lg{flex:none;width:46px;height:46px}.top2 .lg svg{width:46px;height:46px;display:block}
+.tt{flex:1;min-width:0}.tt b{display:block;font-size:1.2rem;line-height:1.1}
+.tt em{font-style:normal;font-size:.7rem;color:var(--orange);margin-left:4px;vertical-align:middle;font-weight:800}
+.tt span{display:block;font-size:.62rem;letter-spacing:.14em;color:var(--mute);margin-top:4px;white-space:nowrap}.tt strong{color:var(--orange)}
+.acts{display:flex;gap:6px;align-items:center}
+.ic{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);font-size:1rem;cursor:pointer;color:inherit}
+.badge{height:38px;padding:0 10px;border-radius:12px;border:1.5px solid var(--orange);background:transparent;color:var(--orange);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.hero h1{font-size:1.9rem;line-height:1.1}
+.foot{text-align:center;font-size:.8rem;margin:22px 0 0}
+#splash{position:fixed;inset:0;z-index:99;background:#0C1F16;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#splash.off{opacity:0}
+.sp{text-align:center;animation:spin .8s ease both}
+@keyframes spin{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.splogo svg{width:128px;height:128px;filter:drop-shadow(0 10px 30px rgba(247,127,0,.25))}
+.spn{font-size:2.8rem;font-weight:800;color:#FFF6E8;letter-spacing:-.02em;margin-top:18px}
+.spb{margin-top:6px;color:#F77F00;font-size:1rem;letter-spacing:.05em}.spb b{letter-spacing:.14em}
+.spv{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));color:#93AB9B;font-size:.85rem;letter-spacing:.2em}
+@media (prefers-reduced-motion:reduce){.sp{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var CATS=[
+{id:"ci",n:"Côte d’Ivoire",d:"Histoire, pays, culture",c:"#F77F00",q:[
+["Quelle est la capitale politique de la Côte d’Ivoire ?",["Yamoussoukro","Abidjan","Bouaké","San-Pédro"],0],
+["En quelle année la Côte d’Ivoire est-elle devenue indépendante ?",["1958","1960","1962","1965"],1],
+["Quelle monnaie est utilisée en Côte d’Ivoire ?",["Le franc CFA","Le cedi","Le naira","Le dalasi"],0],
+["Qui fut le premier président de la Côte d’Ivoire ?",["Henri Konan Bédié","Laurent Gbagbo","Félix Houphouët-Boigny","Alassane Ouattara"],2],
+["De quel produit la Côte d’Ivoire est-elle le premier producteur mondial ?",["Le café","Le cacao","Le coton","Le pétrole"],1],
+["Quelle est la plus grande ville du pays ?",["Abidjan","Daloa","Korhogo","Man"],0],
+["Quelle est la langue officielle de la Côte d’Ivoire ?",["L’anglais","Le dioula","Le baoulé","Le français"],3],
+["Quel animal donne son surnom à l’équipe nationale de football ?",["Le lion","L’éléphant","Le léopard","L’aigle"],1],
+["Comment s’appelle la célèbre basilique de Yamoussoukro ?",["Notre-Dame de la Paix","Saint-Paul","Le Sacré-Cœur","Sainte-Anne"],0],
+["Lequel de ces pays n’est pas voisin de la Côte d’Ivoire ?",["Le Ghana","Le Mali","Le Togo","La Guinée"],2],
+["Quel océan borde le sud de la Côte d’Ivoire ?",["L’océan Atlantique","L’océan Indien","L’océan Pacifique","L’océan Arctique"],0],
+["Quel parc national ivoirien est classé au patrimoine mondial de l’UNESCO ?",["Le parc national de Taï","Le parc du Banco","Le parc des îles Ehotilé","Le parc de la Marahoué"],0],
+["Quelle est la devise de la Côte d’Ivoire ?",["Union, Discipline, Travail","Liberté, Égalité, Fraternité","Paix, Progrès, Prospérité","Unité, Travail, Progrès"],0],
+["Lequel de ces pays est voisin de la Côte d’Ivoire ?",["Le Burkina Faso","Le Togo","Le Bénin","Le Sénégal"],0],
+["L’aloco est un plat à base de quoi ?",["Banane plantain frite","Manioc fermenté","Riz","Igname pilée"],0],
+["L’attiéké est préparé à partir de quoi ?",["Du manioc","Du maïs","Du riz","De l’arachide"],0],
+["Le kedjenou est un plat de quel type ?",["Du poulet mijoté à l’étouffée","Du poisson fumé","De la banane frite","Une soupe d’arachide"],0],
+["Quel est le point culminant de la Côte d’Ivoire ?",["Le mont Nimba","Le mont Tonkoui","Le mont Kenya","Le mont Cameroun"],0],
+["Quelle grande ville portuaire de l’ouest ivoirien exporte beaucoup de cacao ?",["San-Pédro","Korhogo","Man","Odienné"],0],
+["Quelle lagune borde la ville d’Abidjan ?",["La lagune Ébrié","La lagune Aby","Le lac Kossou","La lagune Tagba"],0],
+["Sur quel fleuve se trouve le barrage de Kossou ?",["Le Bandama","La Comoé","Le Sassandra","Le Cavally"],0],
+["Quelle est la couleur du milieu du drapeau ivoirien ?",["Blanc","Orange","Vert","Rouge"],0],
+["Quelle ville du nord est connue pour ses toiles peintes sur tissu ?",["Korhogo","Man","Daloa","Abengourou"],0]]},
+{id:"af",n:"Afrique",d:"Géographie et pays",c:"#0B7A43",q:[
+["Quel est le plus long fleuve d’Afrique ?",["Le Congo","Le Niger","Le Nil","Le Zambèze"],2],
+["Quel est le pays le plus peuplé d’Afrique ?",["L’Éthiopie","L’Égypte","Le Nigeria","L’Afrique du Sud"],2],
+["Quel est le plus grand désert chaud du monde ?",["Le Kalahari","Le Sahara","Le Namib","Le Gobi"],1],
+["Quelle est la capitale du Kenya ?",["Kampala","Dar es Salaam","Addis-Abeba","Nairobi"],3],
+["Quelle est la plus haute montagne d’Afrique ?",["Le mont Kenya","Le Kilimandjaro","Le mont Cameroun","Le Toubkal"],1],
+["Quel est le plus grand pays d’Afrique par sa superficie ?",["L’Algérie","La RD Congo","Le Soudan","La Libye"],0],
+["Quelle est la capitale du Ghana ?",["Lomé","Accra","Kumasi","Ouagadougou"],1],
+["Combien de pays compte l’Union africaine ?",["48","60","54","47"],2],
+["Quelle est la capitale de l’Égypte ?",["Alexandrie","Le Caire","Louxor","Gizeh"],1],
+["Quel est le plus grand lac d’Afrique ?",["Le lac Tchad","Le lac Tanganyika","Le lac Victoria","Le lac Malawi"],2],
+["Quelle est la capitale du Sénégal ?",["Dakar","Thiès","Saint-Louis","Conakry"],0],
+["Quel pays africain a presque toujours échappé à la colonisation ?",["L’Éthiopie","Le Ghana","Le Mali","L’Angola"],0],
+["Quelle est la capitale de l’Éthiopie ?",["Nairobi","Addis-Abeba","Khartoum","Kampala"],1],
+["Quelle est la capitale du Maroc ?",["Casablanca","Rabat","Marrakech","Tanger"],1],
+["Quelle est la capitale du Nigeria ?",["Lagos","Abuja","Kano","Ibadan"],1],
+["Quelle est la plus grande île d’Afrique ?",["Madagascar","Zanzibar","Maurice","Bioko"],0],
+["Quel fleuve traverse la ville de Bamako ?",["Le Sénégal","Le Niger","Le Congo","La Volta"],1],
+["Quelle est la capitale du Cameroun ?",["Douala","Yaoundé","Garoua","Bafoussam"],1],
+["Quelle est la capitale de l’Angola ?",["Luanda","Maputo","Lusaka","Harare"],0],
+["Quel détroit sépare l’Afrique de l’Europe, à l’ouest de la Méditerranée ?",["Gibraltar","Le Bosphore","Ormuz","Magellan"],0],
+["Quelle est la capitale du Rwanda ?",["Kigali","Bujumbura","Kampala","Dodoma"],0],
+["Quelle mer borde l’Égypte à l’est ?",["La mer Rouge","La mer Noire","La mer Morte","La mer Baltique"],0],
+["Quel est l’animal terrestre le plus rapide, présent en Afrique ?",["Le guépard","Le lion","L’antilope","Le zèbre"],0]]},
+{id:"sp",n:"Sport",d:"Football et grands événements",c:"#2E7DD7",q:[
+["Combien de joueurs une équipe de football aligne-t-elle sur le terrain ?",["9","10","11","12"],2],
+["Qui a gagné la Coupe du monde 2022 ?",["La France","L’Argentine","Le Brésil","La Croatie"],1],
+["Quelle ville a accueilli les Jeux olympiques de 2024 ?",["Tokyo","Los Angeles","Londres","Paris"],3],
+["Dans quel club anglais Didier Drogba est-il devenu une légende ?",["Chelsea","Arsenal","Liverpool","Manchester City"],0],
+["Quel pays a remporté la CAN jouée en 2024 ?",["Le Sénégal","Le Nigeria","La Côte d’Ivoire","Le Maroc"],2],
+["Combien de minutes dure un match de football, hors prolongations ?",["80","90","100","120"],1],
+["Dans quel sport Usain Bolt est-il champion ?",["Le football","Le basket","La boxe","L’athlétisme"],3],
+["Quels pays organisent la Coupe du monde 2026 ?",["États-Unis, Canada, Mexique","Brésil, Argentine","Maroc, Espagne","Qatar, Arabie saoudite"],0],
+["Combien de joueurs une équipe de basket aligne-t-elle sur le terrain ?",["5","6","7","8"],0],
+["Quel pays a gagné le plus de Coupes du monde de football ?",["L’Allemagne","Le Brésil","L’Italie","L’Argentine"],1],
+["Quel tournoi de tennis se joue sur gazon ?",["Roland-Garros","Wimbledon","L’US Open","L’Open d’Australie"],1],
+["Tous les combien d’années ont lieu les Jeux olympiques d’été ?",["2 ans","3 ans","4 ans","5 ans"],2],
+["Quel pays a organisé la CAN jouée en 2024 ?",["La Côte d’Ivoire","Le Cameroun","Le Sénégal","L’Égypte"],0],
+["Quel sport pratique Rafael Nadal ?",["Le golf","Le tennis","Le football","Le rugby"],1],
+["Dans quel sport combat-on sur un ring ?",["La boxe","Le tennis","Le judo","L’escrime"],0],
+["Combien de joueurs une équipe de rugby à XV aligne-t-elle sur le terrain ?",["11","13","15","18"],2],
+["Quel pays a accueilli la Coupe du monde 2010, la première en Afrique ?",["L’Afrique du Sud","Le Maroc","Le Nigeria","L’Égypte"],0],
+["Quelle distance couvre un marathon ?",["21,097 km","42,195 km","50 km","35 km"],1],
+["Quel footballeur est surnommé « CR7 » ?",["Cristiano Ronaldo","Karim Benzema","Sadio Mané","Neymar"],0],
+["Quel pays a gagné la Coupe du monde de football en 1998 ?",["La France","Le Brésil","L’Italie","L’Allemagne"],0],
+["Dans quel sport décerne-t-on le maillot jaune ?",["Le cyclisme","L’athlétisme","La natation","Le rugby"],0],
+["Quelle ville a accueilli les Jeux olympiques de 2016 ?",["Rio de Janeiro","Pékin","Londres","Tokyo"],0],
+["Quelle est la couleur principale du maillot des Éléphants de Côte d’Ivoire ?",["Orange","Vert","Blanc","Bleu"],0]]},
+{id:"it",n:"Informatique & sciences",d:"Réseaux, tech, culture scientifique",c:"#8A4FD8",q:[
+["Que signifie « IP » dans « adresse IP » ?",["Internet Protocol","Internal Port","Input Process","Information Packet"],0],
+["Combien de bits contient un octet ?",["4","8","16","32"],1],
+["Quel connecteur est utilisé sur les câbles Ethernet ?",["USB-C","HDMI","RJ45","VGA"],2],
+["Quelle planète est la plus proche du Soleil ?",["Vénus","Mars","Terre","Mercure"],3],
+["Quel est le symbole chimique de l’or ?",["Ag","Au","Or","Go"],1],
+["Que signifie HTTP ?",["HyperText Transfer Protocol","High Transfer Text Process","Host Transmission Protocol","HyperTool Text Page"],0],
+["Quel protocole attribue automatiquement des adresses IP aux appareils ?",["DNS","FTP","SMTP","DHCP"],3],
+["Quelle est la formule chimique de l’eau ?",["CO2","H2O","O2","NaCl"],1],
+["Que signifie « LAN » en réseau ?",["Local Area Network","Large Access Node","Linked Area Net","Long Array Network"],0],
+["Quel système d’exploitation mobile est développé par Google ?",["iOS","Android","Windows Phone","HarmonyOS"],1],
+["Que signifie « CPU » ?",["Central Processing Unit","Computer Power Unit","Core Program Utility","Central Page Update"],0],
+["Quel gaz les plantes absorbent-elles pour la photosynthèse ?",["L’oxygène","L’azote","Le dioxyde de carbone","L’hydrogène"],2],
+["Que signifie « RAM » ?",["Random Access Memory","Read Anytime Memory","Rapid Active Module","Real Access Mode"],0],
+["Que signifie « URL » ?",["Uniform Resource Locator","Universal Radio Link","User Remote Login","Unified Routing Layer"],0],
+["Quelle couche du modèle OSI s’occupe du routage des paquets ?",["Physique","Liaison de données","Réseau","Transport"],2],
+["Combien de couches compte le modèle OSI ?",["4","5","7","9"],2],
+["Que signifie le « S » de HTTPS ?",["Secure","Speed","Server","Service"],0],
+["Quel langage sert à structurer une page web ?",["Python","HTML","SQL","C++"],1],
+["Quelle est l’unité de mesure de la fréquence ?",["Le hertz","Le watt","Le volt","L’ohm"],0],
+["Lequel de ces systèmes d’exploitation est open source ?",["Windows","macOS","Linux","iOS"],2],
+["Que signifie « USB » ?",["Universal Serial Bus","United System Board","Unique Serial Binary","Universal Storage Base"],0],
+["Quel appareil relie plusieurs réseaux entre eux ?",["Le routeur","Le clavier","L’écran","L’imprimante"],0],
+["Combien vaut 1010 en binaire, en nombre décimal ?",["8","10","12","15"],1]]},
+{id:"hi",n:"Histoire",d:"Grands événements du monde et d’Afrique",c:"#C8321F",q:[
+["En quelle année a débuté la Révolution française ?",["1776","1789","1804","1815"],1],
+["Qui est devenu président d’Afrique du Sud après l’apartheid, en 1994 ?",["Nelson Mandela","Thabo Mbeki","Jacob Zuma","Desmond Tutu"],0],
+["Quelle guerre a eu lieu de 1939 à 1945 ?",["La Première Guerre mondiale","La guerre froide","La Seconde Guerre mondiale","La guerre de Cent Ans"],2],
+["Qui a été le premier homme à marcher sur la Lune ?",["Buzz Aldrin","Neil Armstrong","Youri Gagarine","John Glenn"],1],
+["Quelle civilisation a construit les pyramides de Gizeh ?",["Les Romains","Les Grecs","Les Égyptiens","Les Mayas"],2],
+["Quel pays d’Afrique subsaharienne est devenu indépendant le premier, en 1957 ?",["Le Ghana","Le Sénégal","Le Nigeria","La Guinée"],0],
+["Qui a atteint l’Amérique en 1492 ?",["Vasco de Gama","Magellan","Christophe Colomb","Marco Polo"],2],
+["Quel mur est tombé en 1989 ?",["Le mur de Berlin","La Grande Muraille","Le mur des Lamentations","Le mur d’Hadrien"],0],
+["Quel empire d’Afrique de l’Ouest était dirigé par Mansa Moussa ?",["L’empire du Mali","L’empire songhaï","L’empire du Ghana","Le royaume du Kongo"],0],
+["Quelle ville romaine a été détruite par l’éruption du Vésuve en 79 ?",["Rome","Pompéi","Athènes","Carthage"],1],
+["En quelle année a débuté la Première Guerre mondiale ?",["1905","1914","1918","1939"],1],
+["Qui a été le premier président du Ghana indépendant ?",["Kwame Nkrumah","Jerry Rawlings","John Kufuor","Kofi Annan"],0],
+["Quel navire a coulé en 1912 après avoir heurté un iceberg ?",["Le Titanic","Le Lusitania","Le Bismarck","La Santa Maria"],0],
+["Quelle reine d’Égypte est célèbre pour sa rencontre avec Jules César ?",["Néfertiti","Cléopâtre","Hatchepsout","Isis"],1],
+["En quelle année Nelson Mandela a-t-il été libéré de prison ?",["1985","1990","1994","1999"],1],
+["Quelle ville a accueilli la conférence de 1884-1885 sur le partage de l’Afrique ?",["Berlin","Paris","Londres","Vienne"],0],
+["Qui est devenu empereur des Français en 1804 ?",["Louis XIV","Napoléon Bonaparte","Charlemagne","De Gaulle"],1],
+["Quel peuple a inventé l’écriture cunéiforme ?",["Les Sumériens","Les Romains","Les Mayas","Les Vikings"],0],
+["En quelle année l’Union africaine a-t-elle remplacé l’OUA ?",["1963","1990","2002","2010"],2],
+["Quel pays a lancé le premier satellite artificiel, Spoutnik ?",["Les États-Unis","L’URSS","La Chine","La France"],1],
+["Quel mouvement, dirigé par Mandela, luttait contre l’apartheid ?",["L’ANC","Le FLN","Le RDA","L’UNITA"],0]]},
+{id:"cg",n:"Culture générale",d:"Un peu de tout",c:"#C98A00",q:[
+["Quel est le plus grand océan du monde ?",["L’Atlantique","L’océan Indien","Le Pacifique","L’Arctique"],2],
+["Combien y a-t-il de continents ?",["5","6","7","8"],2],
+["Quel est le plus grand animal terrestre ?",["La girafe","L’éléphant d’Afrique","Le rhinocéros","L’hippopotame"],1],
+["Qui a peint la Joconde ?",["Michel-Ange","Picasso","Léonard de Vinci","Van Gogh"],2],
+["Combien de jours compte une année bissextile ?",["364","365","366","367"],2],
+["Quel est le plus petit pays du monde ?",["Monaco","Le Vatican","Saint-Marin","Malte"],1],
+["Quel organe pompe le sang dans le corps ?",["Le poumon","Le foie","Le cœur","Le rein"],2],
+["Quel métal est liquide à température ambiante ?",["Le fer","Le mercure","L’aluminium","Le cuivre"],1],
+["Quel pays est le plus peuplé du monde aujourd’hui ?",["La Chine","Les États-Unis","L’Inde","L’Indonésie"],2],
+["Dans quel pays se trouve la ville de Tokyo ?",["La Chine","Le Japon","La Corée du Sud","La Thaïlande"],1],
+["Combien de côtés a un hexagone ?",["5","6","7","8"],1],
+["Quel est le plus long os du corps humain ?",["Le tibia","Le fémur","L’humérus","Le radius"],1],
+["Quelle est la capitale de l’Australie ?",["Sydney","Melbourne","Canberra","Perth"],2],
+["Quel est le symbole chimique du sodium ?",["So","Na","S","Sd"],1],
+["Quelle planète est surnommée la planète rouge ?",["Mars","Vénus","Jupiter","Saturne"],0],
+["Quel pays a la forme d’une botte sur la carte ?",["L’Espagne","L’Italie","La Grèce","Le Portugal"],1],
+["Quelle est la capitale de l’Italie ?",["Milan","Rome","Naples","Venise"],1],
+["Quel est l’élément le plus abondant dans l’univers ?",["L’oxygène","L’hydrogène","Le carbone","L’hélium"],1],
+["Quelle langue parle-t-on au Brésil ?",["L’espagnol","Le portugais","Le français","L’anglais"],1],
+["Qui a écrit « Les Misérables » ?",["Victor Hugo","Molière","Balzac","Zola"],0],
+["Quelle est la plus haute montagne du monde ?",["L’Everest","Le K2","Le mont Blanc","Le Kilimandjaro"],0]]},
+{id:"mu",n:"Musique & cinéma",d:"Artistes et culture africaine",c:"#D6409F",q:[
+["De quel pays vient le coupé-décalé ?",["La Côte d’Ivoire","Le Cameroun","Le Congo","Le Mali"],0],
+["Quel chanteur ivoirien est une star du reggae ?",["Alpha Blondy","Salif Keita","Youssou N’Dour","Fally Ipupa"],0],
+["Quel genre musical Fela Kuti a-t-il créé ?",["L’afrobeat","Le zouk","La rumba","Le highlife"],0],
+["Comment appelle-t-on l’industrie du cinéma du Nigeria ?",["Nollywood","Ghollywood","Afriwood","Bollywood"],0],
+["De quel pays vient le chanteur Youssou N’Dour ?",["Le Mali","Le Sénégal","La Guinée","Le Bénin"],1],
+["Quel instrument traditionnel d’Afrique de l’Ouest a 21 cordes ?",["Le djembé","La kora","Le balafon","Le tam-tam"],1],
+["Quel instrument de percussion se joue à mains nues, en forme de gobelet ?",["Le djembé","La kora","La flûte peule","Le n’goni"],0],
+["De quel pays vient l’artiste Burna Boy ?",["Le Ghana","Le Nigeria","L’Afrique du Sud","Le Cameroun"],1],
+["Quel groupe ivoirien est à l’origine du zouglou ?",["Les Parents du Campus","Magic System","Yodé et Siro","Espoir 2000"],0],
+["Quel groupe ivoirien a chanté « Premier Gaou » ?",["Magic System","Yodé et Siro","DJ Arafat","Tiken Jah Fakoly"],0],
+["Quel artiste sénégalais a chanté « 7 Seconds » avec Neneh Cherry ?",["Youssou N’Dour","Baaba Maal","Ismaël Lô","Cheikh Lô"],0],
+["De quel pays vient la chanteuse Angélique Kidjo ?",["Le Bénin","Le Togo","Le Ghana","Le Nigeria"],0],
+["Le balafon est un instrument de quel type ?",["Un xylophone en bois","Une flûte","Un tambour","Une guitare"],0],
+["De quel pays vient le musicien Manu Dibango ?",["Le Cameroun","Le Congo","Le Gabon","Le Tchad"],0],
+["Quel chanteur est un pionnier du coupé-décalé avec « Sagacité » ?",["Douk Saga","DJ Arafat","Alpha Blondy","Meiway"],0],
+["De quel pays vient le chanteur Fally Ipupa ?",["La RD Congo","Le Gabon","L’Angola","Le Tchad"],0],
+["De quel pays vient la star Wizkid ?",["Le Nigeria","Le Ghana","Le Kenya","Le Sénégal"],0],
+["Quel chanteur malien est surnommé la « voix d’or de l’Afrique » ?",["Salif Keita","Oumou Sangaré","Toumani Diabaté","Habib Koité"],0],
+["Quelle chanteuse sud-africaine est surnommée « Mama Africa » ?",["Miriam Makeba","Angélique Kidjo","Yvonne Chaka Chaka","Brenda Fassie"],0]]}
+];
+var ROUND=8,TIME=8,app=document.getElementById("app"),S={},D=null,MODE="solo";
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[m]})}
+var AC=null,MUTE=false;
+try{MUTE=localStorage.getItem("qe-mute")==="1"}catch(e){}
+function snd(k){
+  if(MUTE)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var seq={ok:[[660,.09],[880,.14]],ko:[[220,.18],[160,.25]],tick:[[1000,.04]],win:[[523,.1],[659,.1],[784,.1],[1047,.25]],end:[[392,.12],[330,.2]]}[k],t=AC.currentTime;
+    seq.forEach(function(n){var o=AC.createOscillator(),g=AC.createGain();o.type=k==="ko"?"sawtooth":"sine";o.frequency.value=n[0];g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+n[1]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+n[1]);t+=n[1]});
+  }catch(e){}
+}
+function getBoard(){try{return JSON.parse(localStorage.getItem("qe-board"))||[]}catch(e){return[]}}
+function addScore(n,s,c){var b=getBoard();b.push({n:n,s:s,c:c});b.sort(function(x,y){return y.s-x.s});try{localStorage.setItem("qe-board",JSON.stringify(b.slice(0,20)))}catch(e){}}
+function lastName(){try{return localStorage.getItem("qe-name")||""}catch(e){return""}}
+function showBoard(){
+  var b=getBoard(),h='<h2>Classement</h2><p>Les 20 meilleurs scores enregistrés sur ce téléphone.</p>';
+  if(!b.length)h+='<p>Aucun score pour l’instant. Joue une partie pour apparaître ici.</p>';
+  b.forEach(function(x,j){h+='<div class="rank"><b>'+(j+1)+'</b><span>'+esc(x.n)+'<small>'+esc(x.c)+'</small></span><em>'+x.s+' pts</em></div>'});
+  app.innerHTML=h+'<button class="cta ghost" id="bk">Retour</button>';
+  document.getElementById("bk").onclick=home;
+}
+function setup(id){
+  var c=CATS.filter(function(x){return x.id===id})[0],n=(D&&D.names.length)||2,names=D?D.names.slice():[];
+  function grab(){app.querySelectorAll(".pn").forEach(function(el,j){names[j]=el.value})}
+  function draw(){
+    var h='<h2>Multijoueur · '+c.n+'</h2><p>Mêmes questions pour tous, chacun son tour sur ce téléphone. Le plus de points gagne. Choisis le nombre de joueurs :</p><div class="seg">';
+    for(var k=2;k<=6;k++)h+='<button class="'+(k===n?"on":"")+'" data-n="'+k+'">'+k+'</button>';
+    h+='</div><div style="margin-top:14px">';
+    for(var j=0;j<n;j++)h+='<input class="pn" maxlength="14" placeholder="Joueur '+(j+1)+'" value="'+esc(names[j]||"")+'">';
+    app.innerHTML=h+'</div><button class="cta" id="go2">Lancer la partie</button><button class="cta ghost" id="bk">Retour</button>';
+    app.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){grab();n=+b.dataset.n;draw()}});
+    document.getElementById("bk").onclick=home;
+    document.getElementById("go2").onclick=function(){
+      grab();var nm=[];
+      for(var j=0;j<n;j++)nm.push((names[j]||"").trim()||"Joueur "+(j+1));
+      D={cat:c,qs:pickQs(c),names:nm,p:0,res:[]};
+      start(c.id,D.qs,true);
+    };
+  }
+  draw();
+}
+function duelEnd(){
+  D.res[D.p]={s:S.score,g:S.good};
+  if(D.p<D.names.length-1){
+    D.p++;
+    app.innerHTML='<h2>'+esc(D.names[D.p-1])+' : '+S.score+' pts</h2><p>Bien joué ! Passe le téléphone à <b style="color:var(--ink)">'+esc(D.names[D.p])+'</b>. Ce sont les mêmes questions.</p><button class="cta" id="go3">'+esc(D.names[D.p])+', je suis prêt</button>';
+    document.getElementById("go3").onclick=function(){start(D.cat.id,D.qs,true)};
+    return;
+  }
+  var r=D.names.map(function(nm,j){return{n:nm,s:D.res[j].s,g:D.res[j].g}});
+  r.forEach(function(x){addScore(x.n,x.s,D.cat.n)});
+  r.sort(function(a,b){return b.s-a.s});
+  var h='<h2>'+(r[1].s===r[0].s?"Égalité en tête !":esc(r[0].n)+" gagne la partie !")+'</h2><div style="margin-top:14px">';
+  r.forEach(function(x,j){h+='<div class="rank"><b>'+(j+1)+'</b><span>'+esc(x.n)+'<small>'+x.g+' bonnes réponses</small></span><em>'+x.s+' pts</em></div>'});
+  app.innerHTML=h+'</div><button class="cta" id="rv">Revanche</button><button class="cta ghost" id="mn">Menu</button>';
+  snd("win");
+  document.getElementById("rv").onclick=function(){D.qs=pickQs(D.cat);D.p=0;D.res=[];start(D.cat.id,D.qs,true)};
+  document.getElementById("mn").onclick=function(){D=null;home()};
+}
+function best(id){try{return parseInt(localStorage.getItem("qe-best-"+id))||0}catch(e){return 0}}
+function saveBest(id,v){try{localStorage.setItem("qe-best-"+id,v)}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var LOGO='<svg viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" rx="36" fill="#0B7A43"/><g transform="translate(16 12) scale(.8)"><rect x="30" y="28" width="100" height="80" rx="22" fill="#fff"/><path d="M48 104 L48 132 L78 106 Z" fill="#fff"/><path d="M94 38 L58 78 L78 78 L68 102 L104 62 L84 62 Z" fill="#F77F00"/></g></svg>';
+function topScore(){var m=0;CATS.forEach(function(c){m=Math.max(m,best(c.id))});return m}
+function splash(){
+  var el=document.createElement("div");el.id="splash";
+  el.innerHTML='<div class="sp"><div class="splogo">'+LOGO+'</div><div class="spn">MindRush</div><div class="spb">by <b>CHONWO ALLASSANE</b></div></div><div class="spv">V1</div>';
+  document.body.appendChild(el);
+  function out(){if(!el.parentNode)return;el.classList.add("off");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},500)}
+  el.onclick=out;setTimeout(out,2200);
+}
+function seen(){try{return localStorage.getItem("qe-seen")==="1"}catch(e){return false}}
+function intro(i){
+  var P=[
+    {e:"⏱️",t:"Le principe",l:[["⏱️","8 secondes","pour répondre à chaque question"],["❓","Toujours du nouveau","les questions déjà jouées ne reviennent pas avant d’avoir fait le tour"],["⭐","Des points","10 par bonne réponse, plus un bonus de vitesse"]]},
+    {e:"🎯",t:"Notre objectif",l:[["📚","Apprendre en jouant","Côte d’Ivoire, Afrique, sport, sciences et plus"],["🧠","Devenir plus rapide","chaque partie entraîne ta mémoire"],["🏅","Devenir le meilleur","bats tes records et défie tes amis"]]},
+    {e:"🚀",t:"Ce que tu peux faire",l:[["🧩","7 thèmes et un Mix surprise","choisis ce qui t’inspire"],["👥","Multijoueur","de 2 à 6 joueurs sur le même téléphone"],["🏆","Classement et sons","tes records sont enregistrés, les sons sont réglables"]]}
+  ],p=P[i],last=i===P.length-1;
+  var h='<div class="skip"><button class="theme" id="sk"'+(last?' style="visibility:hidden"':'')+'>Passer</button></div><div class="ob"><div class="obe">'+p.e+'</div><h2>'+p.t+'</h2>';
+  p.l.forEach(function(r){h+='<div class="obr"><span>'+r[0]+'</span><div><b>'+r[1]+'</b><small>'+r[2]+'</small></div></div>'});
+  h+='</div><div class="dots">';
+  P.forEach(function(x,j){h+='<i class="'+(j===i?"on":"")+'"></i>'});
+  app.innerHTML=h+'</div><button class="cta" id="nx">'+(last?"Commencer":"Suivant")+'</button>'+(i?'<button class="cta ghost" id="pv">Précédent</button>':'');
+  function done(){try{localStorage.setItem("qe-seen","1")}catch(e){}home()}
+  document.getElementById("sk").onclick=done;
+  document.getElementById("nx").onclick=function(){last?done():intro(i+1)};
+  if(i)document.getElementById("pv").onclick=function(){intro(i-1)};
+}
+CATS.push({id:"mix",n:"Mix surprise",d:"Tous les thèmes mélangés",c:"#F77F00",q:[].concat.apply([],CATS.map(function(c){return c.q}))});
+var IC={ci:"🐘",af:"🌍",sp:"⚽",it:"💻",hi:"📜",cg:"💡",mu:"🎵"};
+function home(){
+  clearInterval(S.t);
+  var main=CATS.filter(function(c){return c.id!=="mix"}),nq=0;
+  main.forEach(function(c){nq+=c.q.length});
+  var h='<header class="top2"><div class="lg">'+LOGO+'</div><div class="tt"><b>MindRush <em>V1</em></b><span>BY <strong>CHONWO ALLASSANE</strong></span></div><div class="acts"><button class="ic" id="mt" aria-label="Son">'+(MUTE?"🔇":"🔊")+'</button><button class="ic" id="hp" aria-label="Aide">❓</button><button class="badge" id="lb" aria-label="Classement">🏆 '+(topScore()||"")+'</button></div></header>'
+  +'<div class="hero"><div><h1>Prêt pour le défi ?</h1><p>Réponds vite, gagne gros.</p></div><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="bg" cx="48" cy="48" r="36" fill="none" stroke-width="7"/><circle class="fg" cx="48" cy="48" r="36" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M52 24 L34 52 L47 52 L42 72 L62 42 L49 42 Z" fill="#fff"/></svg></div>'
+  +'<div class="stats"><div><b>Zéro</b><span>répétition</span></div><div><b>'+main.length+'</b><span>thèmes</span></div><div><b>8 s</b><span>par question</span></div></div>'
+  +'<div class="seg"><button class="'+(MODE==="solo"?"on":"")+'" data-m="solo">Solo</button><button class="'+(MODE==="multi"?"on":"")+'" data-m="multi">Multijoueur</button></div>'
+  +'<button class="mixb" data-id="mix"><span style="font-size:1.8rem">⚡</span><span><b>Mix surprise</b><small>Des questions de tous les thèmes</small></span></button>'
+  +'<p style="margin:18px 0 0">Ou choisis un thème :</p><div class="grid">';
+  main.forEach(function(c){var r=best(c.id);h+='<button class="tile" style="--c:'+c.c+'" data-id="'+c.id+'"><span class="ic">'+IC[c.id]+'</span><b>'+c.n+'</b><small>'+c.d+'</small>'+(r?'<em>Record : '+r+' pts</em>':'')+'</button>'});
+  app.innerHTML=h+'</div><p class="foot">MindRush V1 · par Chonwo Allassane</p>';
+  app.querySelectorAll(".tile,.mixb").forEach(function(el){el.onclick=function(){MODE==="multi"?setup(el.dataset.id):start(el.dataset.id)}});
+  app.querySelectorAll(".seg button").forEach(function(el){el.onclick=function(){MODE=el.dataset.m;home()}});
+  document.getElementById("mt").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("qe-mute",MUTE?"1":"0")}catch(e){}if(!MUTE)snd("ok");home()};
+  document.getElementById("lb").onclick=showBoard;document.getElementById("hp").onclick=function(){intro(0)};
+}
+function getUsed(){try{return JSON.parse(localStorage.getItem("qe-used"))||[]}catch(e){return[]}}
+function pickQs(c){
+  var used=getUsed(),fresh=c.q.filter(function(q){return used.indexOf(q[0])<0}),out=shuffle(fresh);
+  if(out.length>=ROUND){out=out.slice(0,ROUND)}
+  else{
+    out=out.concat(shuffle(c.q.filter(function(q){return out.indexOf(q)<0}))).slice(0,ROUND);
+    used=used.filter(function(t){return !c.q.some(function(q){return q[0]===t})});
+  }
+  out.forEach(function(q){if(used.indexOf(q[0])<0)used.push(q[0])});
+  try{localStorage.setItem("qe-used",JSON.stringify(used))}catch(e){}
+  return out;
+}
+function start(id,qs,duel){
+  var c=CATS.filter(function(x){return x.id===id})[0];
+  S={cat:c,qs:qs||pickQs(c),duel:!!duel,i:0,score:0,good:0,streak:0,max:0,left:TIME,done:false};
+  ask();
+}
+function ask(){
+  var q=S.qs[S.i],opts=shuffle(q[1].map(function(t,k){return{t:t,ok:k===q[2]}}));
+  S.opts=opts;S.done=false;S.left=TIME;S.tk=0;
+  var h='<div class="top"><span>'+(S.duel?esc(D.names[D.p]):S.cat.n)+'</span><span>Question '+(S.i+1)+'</span><span>'+S.score+' pts</span></div><div class="bar"><i id="bar"></i></div><p class="q" style="color:var(--ink)">'+q[0]+'</p><div class="opts">';
+  opts.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'"><i>'+"ABCD"[k]+'</i><span>'+o.t+'</span></button>'});
+  app.innerHTML=h+'</div><div id="next"></div>';
+  app.querySelectorAll(".opt").forEach(function(el){el.onclick=function(){pick(+el.dataset.k)}});
+  clearInterval(S.t);
+  S.t=setInterval(function(){
+    S.left-=.1;var tk=Math.ceil(S.left);if(tk<=3&&tk>0&&tk!==S.tk){S.tk=tk;snd("tick")}
+    var b=document.getElementById("bar");if(b)b.style.width=Math.max(0,S.left/TIME*100)+"%";if(b)b.style.background=S.left<=3?"var(--ko)":"";
+    if(S.left<=0){pick(-1)}
+  },100);
+}
+function pick(k){
+  if(S.done)return;S.done=true;clearInterval(S.t);
+  var btns=app.querySelectorAll(".opt"),right=false;
+  btns.forEach(function(b,j){b.disabled=true;if(S.opts[j].ok)b.classList.add("ok");else if(j===k)b.classList.add("ko")});
+  if(k>=0&&S.opts[k].ok){right=true;S.good++;S.streak++;S.max=Math.max(S.max,S.streak);S.score+=10+Math.ceil(S.left)}else{S.streak=0}
+  snd(right?"ok":"ko");var last=S.i===ROUND-1;
+  document.getElementById("next").innerHTML='<button class="cta" id="go">'+(last?"Voir mon score":"Question suivante")+'</button>';
+  var go=document.getElementById("go");go.focus();
+  go.onclick=function(){if(last)end();else{S.i++;ask()}};
+}
+function end(){if(S.duel){duelEnd();return}
+  var b=best(S.cat.id),isNew=S.score>b;snd(S.good>=5?"win":"end");if(isNew)saveBest(S.cat.id,S.score);
+  var msg=S.good>=7?"Excellent, tu es une vraie encyclopédie !":S.good>=5?"Bien joué, encore un effort pour le sommet.":S.good>=3?"C’est un début, rejoue pour progresser.":"Rejoue, tu vas vite t’améliorer.";
+  app.innerHTML='<h2>'+S.cat.n+'</h2><div class="score">'+S.score+'</div><p>points'+(isNew?' · nouveau record !':' · record : '+b)+'</p><p style="color:var(--ink)">'+msg+'</p><div class="row"><div><b>'+S.good+'</b><span>bonnes réponses</span></div><div><b>'+S.max+'</b><span>meilleure série</span></div></div><input id="nm" maxlength="14" placeholder="Ton prénom" value="'+esc(lastName())+'"><button class="cta" id="sv">Enregistrer au classement</button><button class="cta ghost" id="again">Rejouer</button><button class="cta ghost" id="menu">Changer de catégorie</button>';
+  document.getElementById("sv").onclick=function(){var nm=document.getElementById("nm").value.trim()||"Anonyme";try{localStorage.setItem("qe-name",nm)}catch(e){}addScore(nm,S.score,S.cat.n);showBoard()};document.getElementById("again").onclick=function(){start(S.cat.id)};
+  document.getElementById("menu").onclick=home;
+}
+seen()?home():intro(0);splash();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
