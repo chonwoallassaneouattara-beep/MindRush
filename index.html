@@ -261,7 +261,7 @@ var CATS=[
 ["Quel chanteur malien est surnommé la « voix d’or de l’Afrique » ?",["Salif Keita","Oumou Sangaré","Toumani Diabaté","Habib Koité"],0],
 ["Quelle chanteuse sud-africaine est surnommée « Mama Africa » ?",["Miriam Makeba","Angélique Kidjo","Yvonne Chaka Chaka","Brenda Fassie"],0]]}
 ];
-var ROUND=8,TIME=8,app=document.getElementById("app"),S={},D=null,MODE="solo";
+var ROUND=10,TIME=10,app=document.getElementById("app"),S={},D=null,MODE="solo";
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[m]})}
 var AC=null,MUTE=false;
 try{MUTE=localStorage.getItem("qe-mute")==="1"}catch(e){}
@@ -285,20 +285,20 @@ function showBoard(){
   document.getElementById("bk").onclick=home;
 }
 function setup(id){
-  var c=CATS.filter(function(x){return x.id===id})[0],n=(D&&D.names.length)||2,names=D?D.names.slice():[];
+  var c=CATS.filter(function(x){return x.id===id})[0],n=(D&&D.names.length)||2,names=D?D.names.slice():[],tm=(D&&D.time)||10;
   function grab(){app.querySelectorAll(".pn").forEach(function(el,j){names[j]=el.value})}
   function draw(){
-    var h='<h2>Multijoueur · '+c.n+'</h2><p>Mêmes questions pour tous, chacun son tour sur ce téléphone. Le plus de points gagne. Choisis le nombre de joueurs :</p><div class="seg">';
+    var h='<h2>Multijoueur · '+c.n+'</h2><p>Mêmes questions pour tous, chacun son tour sur ce téléphone. Le plus de points gagne. Nombre de joueurs :</p><div class="seg">';
     for(var k=2;k<=6;k++)h+='<button class="'+(k===n?"on":"")+'" data-n="'+k+'">'+k+'</button>';
-    h+='</div><div style="margin-top:14px">';
+    h+='</div><p style="margin:14px 0 6px">Temps par question :</p><div class="seg">';[10,15,20].forEach(function(v){h+='<button class="'+(v===tm?"on":"")+'" data-t="'+v+'">'+v+' s</button>'});h+='</div><div style="margin-top:14px">';
     for(var j=0;j<n;j++)h+='<input class="pn" maxlength="14" placeholder="Joueur '+(j+1)+'" value="'+esc(names[j]||"")+'">';
     app.innerHTML=h+'</div><button class="cta" id="go2">Lancer la partie</button><button class="cta ghost" id="bk">Retour</button>';
-    app.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){grab();n=+b.dataset.n;draw()}});
+    app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){grab();n=+b.dataset.n;draw()}});app.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){grab();tm=+b.dataset.t;draw()}});
     document.getElementById("bk").onclick=home;
     document.getElementById("go2").onclick=function(){
       grab();var nm=[];
       for(var j=0;j<n;j++)nm.push((names[j]||"").trim()||"Joueur "+(j+1));
-      D={cat:c,qs:pickQs(c),names:nm,p:0,res:[]};
+      D={cat:c,qs:pickQs(c),names:nm,time:tm,p:0,res:[]};
       start(c.id,D.qs,true);
     };
   }
@@ -408,9 +408,9 @@ function compEnd(){
 function seen(){try{return localStorage.getItem("qe-seen")==="1"}catch(e){return false}}
 function intro(i){
   var P=[
-    {e:"⏱️",t:"Le principe",l:[["⏱️","8 secondes","pour répondre à chaque question"],["❓","Toujours du nouveau","les questions déjà jouées ne reviennent pas avant d’avoir fait le tour"],["⭐","Des points","10 par bonne réponse, plus un bonus de vitesse"]]},
+    {e:"⏱️",t:"Le principe",l:[["⏱️","10 secondes","pour répondre à chaque question"],["❓","Toujours du nouveau","les questions déjà jouées ne reviennent pas avant d’avoir fait le tour"],["⭐","Des points","10 par bonne réponse, plus un bonus de vitesse"]]},
     {e:"🎯",t:"Notre objectif",l:[["📚","Apprendre en jouant","Côte d’Ivoire, Afrique, sport, sciences et plus"],["🧠","Devenir plus rapide","chaque partie entraîne ta mémoire"],["🏅","Devenir le meilleur","bats tes records et défie tes amis"]]},
-    {e:"🚀",t:"Ce que tu peux faire",l:[["🧩","7 thèmes et un Mix surprise","choisis ce qui t’inspire"],["👥","Multijoueur","de 2 à 6 joueurs sur le même téléphone"],["🏆","Classement et sons","tes records sont enregistrés, les sons sont réglables"]]}
+    {e:"🚀",t:"Ce que tu peux faire",l:[["🧩","7 thèmes et un Mix surprise","choisis ce qui t’inspire"],["👥","Multijoueur","de 2 à 6 joueurs, avec un temps au choix : 10, 15 ou 20 s"],["🏆","Classement et sons","tes records sont enregistrés, les sons sont réglables"]]}
   ],p=P[i],last=i===P.length-1;
   var h='<div class="skip"><button class="theme" id="sk"'+(last?' style="visibility:hidden"':'')+'>Passer</button></div><div class="ob"><div class="obe">'+p.e+'</div><h2>'+p.t+'</h2>';
   p.l.forEach(function(r){h+='<div class="obr"><span>'+r[0]+'</span><div><b>'+r[1]+'</b><small>'+r[2]+'</small></div></div>'});
@@ -491,7 +491,7 @@ function home(){
   main.forEach(function(c){nq+=c.q.length});
   var h='<header class="top2"><div class="lg">'+LOGO+'</div><div class="tt"><b>MindRush <em>V1</em></b><span>BY <strong>CHONWO ALLASSANE</strong></span></div><div class="acts"><button class="ic" id="mt" aria-label="Son">'+(MUTE?"🔇":"🔊")+'</button><button class="ic" id="hp" aria-label="Aide">❓</button><button class="badge" id="lb" aria-label="Classement">🏆 '+(topScore()||"")+'</button></div></header>'
   +'<div class="hero"><div><h1>Prêt pour le défi ?</h1><p>Réponds vite, gagne gros.</p></div><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="bg" cx="48" cy="48" r="36" fill="none" stroke-width="7"/><circle class="fg" cx="48" cy="48" r="36" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M52 24 L34 52 L47 52 L42 72 L62 42 L49 42 Z" fill="#fff"/></svg></div>'
-  +'<div class="stats"><div><b>Zéro</b><span>répétition</span></div><div><b>'+main.length+'</b><span>thèmes</span></div><div><b>8 s</b><span>par question</span></div></div>'
+  +'<div class="stats"><div><b>Zéro</b><span>répétition</span></div><div><b>'+main.length+'</b><span>thèmes</span></div><div><b>10 s</b><span>par question</span></div></div>'
   +'<div class="seg"><button class="'+(MODE==="solo"?"on":"")+'" data-m="solo">Solo</button><button class="'+(MODE==="multi"?"on":"")+'" data-m="multi">Multijoueur</button></div>'
   +'<button class="cmpb" id="cmp"><span style="font-size:1.8rem">🏆</span><span><b>Compétition</b><small>Questions difficiles · 10 secondes · ligues</small></span></button>'
   +'<button class="mixb" data-id="mix"><span style="font-size:1.8rem">⚡</span><span><b>Mix surprise</b><small>Des questions de tous les thèmes</small></span></button>'
@@ -519,7 +519,7 @@ function pickQs(c,n){
 }
 function start(id,qs,duel){
   var c=CATS.filter(function(x){return x.id===id})[0];
-  S={cat:c,qs:qs||pickQs(c),duel:!!duel,i:0,score:0,good:0,streak:0,max:0,left:TIME,done:false};
+  S={cat:c,qs:qs||pickQs(c),duel:!!duel,time:(duel&&D&&D.time)||TIME,i:0,score:0,good:0,streak:0,max:0,left:TIME,done:false};
   ask();
 }
 function ask(){
@@ -548,7 +548,7 @@ function pick(k){
 }
 function end(){if(S.comp){compEnd();return}if(S.duel){duelEnd();return}
   var b=best(S.cat.id),isNew=S.score>b;snd(S.good>=5?"win":"end");if(isNew)saveBest(S.cat.id,S.score);
-  var msg=S.good>=7?"Excellent, tu es une vraie encyclopédie !":S.good>=5?"Bien joué, encore un effort pour le sommet.":S.good>=3?"C’est un début, rejoue pour progresser.":"Rejoue, tu vas vite t’améliorer.";
+  var msg=S.good>=8?"Excellent, tu es une vraie encyclopédie !":S.good>=5?"Bien joué, encore un effort pour le sommet.":S.good>=3?"C’est un début, rejoue pour progresser.":"Rejoue, tu vas vite t’améliorer.";
   app.innerHTML='<h2>'+S.cat.n+'</h2><div class="score">'+S.score+'</div><p>points'+(isNew?' · nouveau record !':' · record : '+b)+'</p><p style="color:var(--ink)">'+msg+'</p><div class="row"><div><b>'+S.good+'</b><span>bonnes réponses</span></div><div><b>'+S.max+'</b><span>meilleure série</span></div></div><input id="nm" maxlength="14" placeholder="Ton prénom" value="'+esc(lastName())+'"><button class="cta" id="sv">Enregistrer au classement</button><button class="cta ghost" id="again">Rejouer</button><button class="cta ghost" id="menu">Changer de catégorie</button>';
   document.getElementById("sv").onclick=function(){var nm=document.getElementById("nm").value.trim()||"Anonyme";try{localStorage.setItem("qe-name",nm)}catch(e){}addScore(nm,S.score,S.cat.n);showBoard()};document.getElementById("again").onclick=function(){start(S.cat.id)};
   document.getElementById("menu").onclick=home;
