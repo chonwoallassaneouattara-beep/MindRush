@@ -70,6 +70,25 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .opt i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.85rem}
 .skip{display:flex;justify-content:flex-end;min-height:34px}.ob{margin-top:8px}.obe{width:88px;height:88px;border-radius:26px 26px 26px 8px;background:#0B7A43;display:grid;place-items:center;font-size:2.6rem;margin-bottom:12px}.ob h2{font-size:1.9rem;margin:0 0 16px}.obr{display:flex;gap:14px;align-items:center;background:var(--surf);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}.obr>span{font-size:1.8rem;flex:none}.obr b{display:block;font-size:1.05rem}.obr small{color:var(--mute);font-size:.9rem;line-height:1.35}.dots{display:flex;gap:8px;justify-content:center;margin:20px 0 4px}.dots i{width:9px;height:9px;border-radius:99px;background:var(--line)}.dots i.on{width:26px;background:var(--orange)}
 @media (prefers-reduced-motion:reduce){.ring .fg{animation:none}}
+.top2{display:flex;align-items:center;gap:12px;padding:8px 0 12px;border-bottom:1.5px solid var(--line)}
+.top2 .lg{flex:none;width:46px;height:46px}.top2 .lg svg{width:46px;height:46px;display:block}
+.tt{flex:1;min-width:0}.tt b{display:block;font-size:1.2rem;line-height:1.1}
+.tt em{font-style:normal;font-size:.7rem;color:var(--orange);margin-left:4px;vertical-align:middle;font-weight:800}
+.tt span{display:block;font-size:.62rem;letter-spacing:.14em;color:var(--mute);margin-top:4px;white-space:nowrap}.tt strong{color:var(--orange)}
+.acts{display:flex;gap:6px;align-items:center}
+.ic{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf);font-size:1rem;cursor:pointer;color:inherit}
+.badge{height:38px;padding:0 10px;border-radius:12px;border:1.5px solid var(--orange);background:transparent;color:var(--orange);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.hero h1{font-size:1.9rem;line-height:1.1}
+.foot{text-align:center;font-size:.8rem;margin:22px 0 0}
+#splash{position:fixed;inset:0;z-index:99;background:#0C1F16;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#splash.off{opacity:0}
+.sp{text-align:center;animation:spin .8s ease both}
+@keyframes spin{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.splogo svg{width:128px;height:128px;filter:drop-shadow(0 10px 30px rgba(247,127,0,.25))}
+.spn{font-size:2.8rem;font-weight:800;color:#FFF6E8;letter-spacing:-.02em;margin-top:18px}
+.spb{margin-top:6px;color:#F77F00;font-size:1rem;letter-spacing:.05em}.spb b{letter-spacing:.14em}
+.spv{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));color:#93AB9B;font-size:.85rem;letter-spacing:.2em}
+@media (prefers-reduced-motion:reduce){.sp{animation:none}}
 </style>
 </head>
 <body>
@@ -301,6 +320,15 @@ function duelEnd(){
 function best(id){try{return parseInt(localStorage.getItem("qe-best-"+id))||0}catch(e){return 0}}
 function saveBest(id,v){try{localStorage.setItem("qe-best-"+id,v)}catch(e){}}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var LOGO='<svg viewBox="0 0 160 160" aria-hidden="true"><rect width="160" height="160" rx="36" fill="#0B7A43"/><g transform="translate(16 12) scale(.8)"><rect x="30" y="28" width="100" height="80" rx="22" fill="#fff"/><path d="M48 104 L48 132 L78 106 Z" fill="#fff"/><path d="M94 38 L58 78 L78 78 L68 102 L104 62 L84 62 Z" fill="#F77F00"/></g></svg>';
+function topScore(){var m=0;CATS.forEach(function(c){m=Math.max(m,best(c.id))});return m}
+function splash(){
+  var el=document.createElement("div");el.id="splash";
+  el.innerHTML='<div class="sp"><div class="splogo">'+LOGO+'</div><div class="spn">MindRush</div><div class="spb">by <b>CHONWO ALLASSANE</b></div></div><div class="spv">V1</div>';
+  document.body.appendChild(el);
+  function out(){if(!el.parentNode)return;el.classList.add("off");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},500)}
+  el.onclick=out;setTimeout(out,2200);
+}
 function seen(){try{return localStorage.getItem("qe-seen")==="1"}catch(e){return false}}
 function intro(i){
   var P=[
@@ -324,14 +352,14 @@ function home(){
   clearInterval(S.t);
   var main=CATS.filter(function(c){return c.id!=="mix"}),nq=0;
   main.forEach(function(c){nq+=c.q.length});
-  var h='<div class="bar2"><button class="theme" id="mt">'+(MUTE?"🔇 Son coupé":"🔊 Son activé")+'</button><button class="theme" id="lb">🏆 Classement</button><button class="theme" id="hp">❓ Aide</button></div>'
-  +'<div class="hero"><div><h1>MindRush</h1><p>Réponds vite, gagne gros.</p></div><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="bg" cx="48" cy="48" r="36" fill="none" stroke-width="7"/><circle class="fg" cx="48" cy="48" r="36" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M52 24 L34 52 L47 52 L42 72 L62 42 L49 42 Z" fill="#fff"/></svg></div>'
+  var h='<header class="top2"><div class="lg">'+LOGO+'</div><div class="tt"><b>MindRush <em>V1</em></b><span>BY <strong>CHONWO ALLASSANE</strong></span></div><div class="acts"><button class="ic" id="mt" aria-label="Son">'+(MUTE?"🔇":"🔊")+'</button><button class="ic" id="hp" aria-label="Aide">❓</button><button class="badge" id="lb" aria-label="Classement">🏆 '+(topScore()||"")+'</button></div></header>'
+  +'<div class="hero"><div><h1>Prêt pour le défi ?</h1><p>Réponds vite, gagne gros.</p></div><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="bg" cx="48" cy="48" r="36" fill="none" stroke-width="7"/><circle class="fg" cx="48" cy="48" r="36" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M52 24 L34 52 L47 52 L42 72 L62 42 L49 42 Z" fill="#fff"/></svg></div>'
   +'<div class="stats"><div><b>Zéro</b><span>répétition</span></div><div><b>'+main.length+'</b><span>thèmes</span></div><div><b>8 s</b><span>par question</span></div></div>'
   +'<div class="seg"><button class="'+(MODE==="solo"?"on":"")+'" data-m="solo">Solo</button><button class="'+(MODE==="multi"?"on":"")+'" data-m="multi">Multijoueur</button></div>'
   +'<button class="mixb" data-id="mix"><span style="font-size:1.8rem">⚡</span><span><b>Mix surprise</b><small>Des questions de tous les thèmes</small></span></button>'
   +'<p style="margin:18px 0 0">Ou choisis un thème :</p><div class="grid">';
   main.forEach(function(c){var r=best(c.id);h+='<button class="tile" style="--c:'+c.c+'" data-id="'+c.id+'"><span class="ic">'+IC[c.id]+'</span><b>'+c.n+'</b><small>'+c.d+'</small>'+(r?'<em>Record : '+r+' pts</em>':'')+'</button>'});
-  app.innerHTML=h+'</div>';
+  app.innerHTML=h+'</div><p class="foot">MindRush V1 · par Chonwo Allassane</p>';
   app.querySelectorAll(".tile,.mixb").forEach(function(el){el.onclick=function(){MODE==="multi"?setup(el.dataset.id):start(el.dataset.id)}});
   app.querySelectorAll(".seg button").forEach(function(el){el.onclick=function(){MODE=el.dataset.m;home()}});
   document.getElementById("mt").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("qe-mute",MUTE?"1":"0")}catch(e){}if(!MUTE)snd("ok");home()};
@@ -385,7 +413,7 @@ function end(){if(S.duel){duelEnd();return}
   document.getElementById("sv").onclick=function(){var nm=document.getElementById("nm").value.trim()||"Anonyme";try{localStorage.setItem("qe-name",nm)}catch(e){}addScore(nm,S.score,S.cat.n);showBoard()};document.getElementById("again").onclick=function(){start(S.cat.id)};
   document.getElementById("menu").onclick=home;
 }
-seen()?home():intro(0);
+seen()?home():intro(0);splash();
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
