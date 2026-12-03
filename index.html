@@ -122,7 +122,15 @@ input:focus{border-color:var(--orange);outline:none}
 .spb{margin-top:14px;color:var(--mute);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase}.spb b{color:var(--orange);font-weight:700}
 .spv{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:.7rem;letter-spacing:.3em}
 @media (prefers-reduced-motion:reduce){.ring .fg,.sp,.opt.ko{animation:none}}
-</style>
+.day{border:1px solid var(--orange);border-radius:14px;padding:16px;margin-top:12px}
+.dayh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dayh b{display:block;font-family:var(--serif);font-weight:400;font-size:1.45rem;line-height:1.1}
+.dayh small{display:block;color:var(--mute);font-size:.84rem;margin-top:4px}
+.dgo{flex:none;border:0;border-radius:10px;background:var(--orange);color:#1a0e00;font-weight:700;padding:11px 18px;cursor:pointer}
+.wt{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute);margin-top:14px}.wt b{color:var(--ink);font-weight:700}
+.wb{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}.wb i{display:block;height:100%;background:var(--orange)}
+.wd{display:flex;gap:6px;margin-top:8px}.wd i{flex:1;height:6px;border-radius:3px;background:var(--line)}.wd i.on{background:var(--green)}
+.wn{margin:12px 0 0;font-size:.82rem}
 </style>
 </head>
 <body>
@@ -667,13 +675,14 @@ document.addEventListener("visibilitychange",function(){
   else if(S.paused){S.paused=false;S.last=Date.now();S.t=setInterval(S.tick,100)}
 });
 function clearSave(){try{localStorage.removeItem("qe-save")}catch(e){}}
-function getSave(){try{var o=JSON.parse(localStorage.getItem("qe-save"));if(o&&o.kind&&Date.now()-o.ts<864e5)return o}catch(e){}return null}
+function getSave(){try{var o=JSON.parse(localStorage.getItem("qe-save"));if(o&&o.kind&&Date.now()-o.ts<864e5*(o.kind==="daily"?3:1))return o}catch(e){}return null}
 function putSave(o){o.ts=Date.now();try{localStorage.setItem("qe-save",JSON.stringify(o))}catch(e){}}
 function saveHand(){putSave({kind:"multi",cat:D.cat.id,names:D.names,time:D.time,p:D.p,res:D.res,dqs:D.qs,i:0,score:0,good:0,streak:0,max:0})}
 function saveGame(i){
   if(!S||!S.qs)return;
   var o={i:i,score:S.score,good:S.good,streak:S.streak,max:S.max};
   if(S.online){if(!N||N.host)return;o.kind="online";o.code=N.code;o.id=N.id;o.name=N.name;o.bi=N.bi;o.catName=N.catName;o.time=N.time}
+  else if(S.daily){o.kind="daily";o.date=S.daily;o.qs=S.qs}
   else if(S.comp){o.kind="comp";o.lg=LEAGUES.indexOf(S.comp);o.qs=S.qs}
   else if(S.duel){o.kind="multi";o.cat=D.cat.id;o.names=D.names;o.time=D.time;o.p=D.p;o.res=D.res;o.dqs=D.qs}
   else{o.kind="solo";o.cat=S.cat.id;o.qs=S.qs}
@@ -681,20 +690,22 @@ function saveGame(i){
 }
 function resumeScreen(sv){
   var c=CATS.filter(function(x){return x.id===sv.cat})[0],len=(sv.qs||sv.dqs||[]).length,label;
-  if(sv.kind==="solo")label=c?c.n:"Partie solo";
+  if(sv.kind==="daily")label="Défi du jour";
+  else if(sv.kind==="solo")label=c?c.n:"Partie solo";
   else if(sv.kind==="comp")label="Compétition · Ligue "+(LEAGUES[sv.lg]||{n:""}).n;
   else if(sv.kind==="multi")label="Multijoueur · tour de "+esc(sv.names[sv.p]);
   else label="Partie en ligne · "+esc(sv.catName||"");
   var q=sv.kind==="online"?"":'Question '+(Math.min(sv.i,Math.max(len-1,0))+1)+' · ';
   app.innerHTML='<div class="ob"><h2>Partie en cours</h2><p>Tu as quitté l’application pendant une partie.</p><div class="obr"><span></span><div><b>'+label+'</b><small>'+q+sv.score+' points</small></div></div></div><button class="cta" id="rs">Reprendre ma partie</button><button class="cta ghost" id="ab">Abandonner</button>';
   document.getElementById("rs").onclick=function(){resumeGame(sv)};
-  document.getElementById("ab").onclick=function(){clearSave();home()};
+  document.getElementById("ab").onclick=function(){if(sv.kind==="daily")dailyRecord(sv.date,sv.score,sv.good);clearSave();home()};
 }
 function resumeGame(sv){
   var base={streak:sv.streak||0,max:sv.max||0,score:sv.score||0,good:sv.good||0,i:sv.i||0,left:TIME,done:false},c=CATS.filter(function(x){return x.id===sv.cat})[0];
   function go(o){for(var k in base)if(!(k in o))o[k]=base[k];S=o;if(S.i>=S.qs.length)end();else ask()}
   if(sv.kind==="online"){resumeOnline(sv);return}
   if(sv.kind==="solo"&&c&&sv.qs){go({cat:c,qs:sv.qs,duel:false});return}
+  if(sv.kind==="daily"&&sv.qs&&sv.date===ymd()){go({cat:{id:"day",n:"Défi du jour"},daily:sv.date,qs:sv.qs,duel:false});return}
   if(sv.kind==="comp"&&LEAGUES[sv.lg]&&sv.qs){var l=LEAGUES[sv.lg];go({cat:{id:"cmp",n:"Ligue "+l.n},comp:l,qs:sv.qs,duel:false,time:10});return}
   if(sv.kind==="multi"&&c&&sv.dqs){D={cat:c,qs:sv.dqs,names:sv.names,time:sv.time,p:sv.p,res:sv.res||[]};go({cat:c,qs:sv.dqs,duel:true,time:sv.time});return}
   clearSave();home();
@@ -712,6 +723,53 @@ function resumeOnline(sv){
       if(N.state!=="done"&&N.state!=="join"&&Date.now()-N.hostSeen>20000)netErr("L’organisateur ne répond plus. La partie est interrompue.");
     },4000);
   });
+}
+function ymd(t){var x=new Date(t||Date.now());return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2)}
+function dayDiff(a,b){var p=function(t){var q=t.split("-");return Date.UTC(+q[0],+q[1]-1,+q[2])};return Math.round((p(b)-p(a))/864e5)}
+function getDaily(){try{var d=JSON.parse(localStorage.getItem("qe-daily"));if(d&&d.days)return d}catch(e){}return{days:[],weeks:0}}
+function dailyRecord(date,score,good){
+  var d=getDaily();if(d.last&&d.last===date)return d;
+  if(d.last&&dayDiff(d.last,date)!==1)d.days=[];
+  d.days.push({d:date,s:score,g:good});d.last=date;d.lastBlock=null;
+  var n=d.days.length;
+  if(n%7===0){var tot=0;d.days.slice(n-7).forEach(function(x){tot+=x.s});d.lastBlock={won:tot>=300,total:tot};if(tot>=300)d.weeks=(d.weeks||0)+1}
+  try{localStorage.setItem("qe-daily",JSON.stringify(d))}catch(e){}
+  return d;
+}
+function dailyState(){
+  var d=getDaily(),today=ymd(),alive=!!d.last&&dayDiff(d.last,today)<=1,days=alive?d.days:[],n=days.length,done=d.last===today;
+  var st=n===0?0:(n%7===0&&!done)?n:Math.floor((n-1)/7)*7,blk=days.slice(st),sum=0;
+  blk.forEach(function(x){sum+=x.s});
+  return{d:d,n:n,blk:blk,sum:sum,done:done,todayScore:done?d.days[d.days.length-1].s:0,weeks:d.weeks||0};
+}
+function weekBlock(s2){
+  var dots="";for(var i=0;i<7;i++)dots+='<i'+(i<s2.blk.length?' class="on"':'')+'></i>';
+  return '<div class="wt"><span>Points de la semaine</span><b>'+s2.sum+' / 300</b></div><div class="wb"><i style="width:'+Math.min(100,s2.sum/3)+'%"></i></div><div class="wt"><span>Jours joués de suite</span><b>'+s2.blk.length+' / 7</b></div><div class="wd">'+dots+'</div>';
+}
+function dayCard(){
+  var s2=dailyState();
+  return '<section class="day"><div class="dayh"><span><b>Défi du jour</b><small>'+(s2.done?'Terminé · '+s2.todayScore+' points':'10 questions, une par thème · une seule tentative')+'</small></span><button class="dgo" id="day">'+(s2.done?'Voir':'Jouer')+'</button></div>'+weekBlock(s2)+(s2.weeks?'<p class="wn">Semaines réussies : '+s2.weeks+'</p>':'')+'</section>';
+}
+function mulb(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function dailyQs(date){
+  var h=5381,i,j,t;for(i=0;i<date.length;i++)h=((h<<5)+h+date.charCodeAt(i))|0;
+  var r=mulb(h),cats=CATS.filter(function(c){return c.id!=="mix"&&c.id!=="cal"}).slice();
+  for(i=cats.length-1;i>0;i--){j=Math.floor(r()*(i+1));t=cats[i];cats[i]=cats[j];cats[j]=t}
+  return cats.slice(0,10).map(function(c){return c.q[Math.floor(r()*c.q.length)]});
+}
+function startDaily(){
+  var date=ymd();
+  S={cat:{id:"day",n:"Défi du jour"},daily:date,qs:dailyQs(date),duel:false,i:0,score:0,good:0,streak:0,max:0,left:TIME,time:TIME,done:false};
+  ask();
+}
+function dailyOpen(){if(dailyState().done)dailyRecap(false);else startDaily()}
+function dailyEnd(){dailyRecord(S.daily,S.score,S.good);addScore(lastName()||"Joueur",S.score,"Défi du jour");snd(S.good>=6?"win":"end");dailyRecap(true)}
+function dailyRecap(fresh){
+  var s2=dailyState(),d=s2.d,lb=fresh?d.lastBlock:null,good=d.days.length?d.days[d.days.length-1].g:0,url=location.origin+location.pathname;
+  var txt="MindRush · Défi du jour : "+s2.todayScore+" points. Semaine : "+s2.sum+"/300, "+s2.n+" jour"+(s2.n>1?"s":"")+" de suite. Bats-moi : "+url;
+  var msg=lb?(lb.won?"Semaine réussie ! "+lb.total+" points sur 7 jours de suite : tu débloques le titre de Champion de la semaine.":"Semaine terminée avec "+lb.total+" points. Il en fallait 300, il t’en manquait "+(300-lb.total)+". Une nouvelle semaine commence demain."):(s2.sum>=300&&s2.blk.length<7?"Objectif de points atteint. Continue jusqu’au 7e jour pour valider la semaine.":"Reviens demain pour continuer ta série.");
+  app.innerHTML='<div class="ob"><p class="eyebrow">Défi du jour</p><h2>'+(fresh?"Bien joué":"Résultat du jour")+'</h2><div class="score">'+s2.todayScore+'</div><p>points aujourd’hui</p><div class="row"><div><b>'+good+'</b><span>bonnes réponses</span></div><div><b>'+s2.n+'</b><span>jour'+(s2.n>1?'s':'')+' de suite</span></div></div><div class="day">'+weekBlock(s2)+'</div><p style="margin-top:14px;color:var(--ink)">'+msg+'</p></div><a class="cta" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Partager mon résultat</a><button class="cta ghost" id="mn">Retour à l’accueil</button>';
+  document.getElementById("mn").onclick=home;
 }
 function seen(){try{return localStorage.getItem("qe-seen")==="1"}catch(e){return false}}
 function intro(i){
@@ -804,7 +862,7 @@ function home(){
   +'<section class="hero"><p class="eyebrow">Quiz de culture générale</p><h1>Prêt pour<br>le défi&nbsp;?</h1><p>Réponds vite, gagne gros.</p><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="bg" cx="48" cy="48" r="38" fill="none" stroke-width="2"/><circle class="fg" cx="48" cy="48" r="38" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M52 24 L34 52 L47 52 L42 72 L62 42 L49 42 Z"/></svg></section>'
   +'<div class="seg"><button class="'+(MODE==="solo"?"on":"")+'" data-m="solo">Solo</button><button class="'+(MODE==="multi"?"on":"")+'" data-m="multi">Multijoueur</button><button class="'+(MODE==="online"?"on":"")+'" data-m="online">En ligne</button></div>'
   +(MODE==="online"?'<button class="cta ghost" id="jn" style="margin-top:10px">Rejoindre avec un code</button><p class="hint">Ou crée une partie : choisis un thème ci-dessous.</p>':'')
-  +'<button class="cmpb" id="cmp"><span><b>Compétition</b><small>Questions difficiles · 10 secondes · ligues</small></span>'+ico("next")+'</button>'
+  +dayCard()+'<button class="cmpb" id="cmp"><span><b>Compétition</b><small>Questions difficiles · 10 secondes · ligues</small></span>'+ico("next")+'</button>'
   +'<button class="mixb" data-id="mix"><span><b>Mix surprise</b><small>Des questions de tous les thèmes</small></span>'+ico("next")+'</button>'
   +'<h3 class="sect">Thèmes</h3><div class="list">';
   main.forEach(function(c,k){var r=best(c.id);h+='<button class="tile" style="--c:'+c.c+'" data-id="'+c.id+'"><span class="mono"><sup>'+(k+1)+'</sup>'+(MONO[c.id]||"")+'</span><span class="tx"><b>'+c.n+'</b><small>'+c.d+'</small></span>'+(r?'<em>'+r+'</em>':'')+ico("next")+'</button>'});
@@ -812,7 +870,7 @@ function home(){
   app.querySelectorAll(".tile,.mixb").forEach(function(el){el.onclick=function(){MODE==="online"?onlineCreate(el.dataset.id):MODE==="multi"?setup(el.dataset.id):start(el.dataset.id)}});
   app.querySelectorAll(".seg button").forEach(function(el){el.onclick=function(){MODE=el.dataset.m;home()}});
   document.getElementById("mt").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("qe-mute",MUTE?"1":"0")}catch(e){}if(!MUTE)snd("ok");home()};
-  document.getElementById("lb").onclick=showBoard;document.getElementById("cmp").onclick=compMenu;
+  document.getElementById("lb").onclick=showBoard;document.getElementById("cmp").onclick=compMenu;document.getElementById("day").onclick=dailyOpen;
   var jn=document.getElementById("jn");if(jn)jn.onclick=function(){joinScreen("")};
   document.getElementById("hp").onclick=function(){intro(0)};
 }
@@ -865,7 +923,7 @@ function pick(k){
   var go=document.getElementById("go");go.focus();
   go.onclick=function(){if(last)end();else{S.i++;ask()}};
 }
-function end(){clearSave();if(S.comp){compEnd();return}if(S.duel){duelEnd();return}
+function end(){clearSave();if(S.daily){dailyEnd();return}if(S.comp){compEnd();return}if(S.duel){duelEnd();return}
   var b=best(S.cat.id),isNew=S.score>b;snd(S.good>=5?"win":"end");if(isNew)saveBest(S.cat.id,S.score);
   var msg=S.good>=8?"Excellent, tu es une vraie encyclopédie !":S.good>=5?"Bien joué, encore un effort pour le sommet.":S.good>=3?"C’est un début, rejoue pour progresser.":"Rejoue, tu vas vite t’améliorer.";
   app.innerHTML='<h2>'+S.cat.n+'</h2><div class="score">'+S.score+'</div><p>points'+(isNew?' · nouveau record !':' · record : '+b)+'</p><p style="color:var(--ink)">'+msg+'</p><div class="row"><div><b>'+S.good+'</b><span>bonnes réponses</span></div><div><b>'+S.max+'</b><span>meilleure série</span></div></div><input id="nm" maxlength="14" placeholder="Ton prénom" value="'+esc(lastName())+'"><button class="cta" id="sv">Enregistrer au classement</button><button class="cta ghost" id="again">Rejouer</button><button class="cta ghost" id="menu">Changer de catégorie</button>';
@@ -873,7 +931,7 @@ function end(){clearSave();if(S.comp){compEnd();return}if(S.duel){duelEnd();retu
   document.getElementById("menu").onclick=home;
 }
 seen()?home():intro(0);splash();
-var rm=/[?&]room=([0-9A-Za-z]{6})/.exec(location.search);if(rm)joinScreen(rm[1].toUpperCase());else{var sv=getSave();if(sv)resumeScreen(sv)}
+var rm=/[?&]room=([0-9A-Za-z]{6})/.exec(location.search);if(rm)joinScreen(rm[1].toUpperCase());else{var sv=getSave();if(sv&&sv.kind==="daily"&&sv.date!==ymd()){dailyRecord(sv.date,sv.score,sv.good);clearSave();sv=null}if(sv)resumeScreen(sv)}
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
