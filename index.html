@@ -131,6 +131,12 @@ input:focus{border-color:var(--orange);outline:none}
 .wb{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}.wb i{display:block;height:100%;background:var(--orange)}
 .wd{display:flex;gap:6px;margin-top:8px}.wd i{flex:1;height:6px;border-radius:3px;background:var(--line)}.wd i.on{background:var(--green)}
 .wn{margin:12px 0 0;font-size:.82rem}
+.myr{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--orange);border-radius:14px;padding:16px;margin:16px 0 10px}
+.myr small{display:block;color:var(--mute);font-size:.8rem}
+.myr b{display:block;font-family:var(--serif);font-weight:400;font-size:2.8rem;line-height:1;color:var(--orange)}
+.myn{text-align:right}.myn span{display:block;font-weight:700;font-size:1.05rem}
+.rkh{display:flex;gap:14px;padding:10px 4px;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.rkh span:nth-child(1){width:1.6rem}.rkh span:nth-child(2){flex:1}
 </style>
 </head>
 <body>
@@ -314,12 +320,71 @@ function snd(k){
 function getBoard(){try{return JSON.parse(localStorage.getItem("qe-board"))||[]}catch(e){return[]}}
 function addScore(n,s,c){var b=getBoard();b.push({n:n,s:s,c:c});b.sort(function(x,y){return y.s-x.s});try{localStorage.setItem("qe-board",JSON.stringify(b.slice(0,20)))}catch(e){}}
 function lastName(){try{return localStorage.getItem("qe-name")||""}catch(e){return""}}
-function showBoard(){
-  var b=getBoard(),h='<h2>Classement</h2><p>Les 20 meilleurs scores enregistrés sur ce téléphone.</p>';
-  if(!b.length)h+='<p>Aucun score pour l’instant. Joue une partie pour apparaître ici.</p>';
-  b.forEach(function(x,j){h+='<div class="rank"><b>'+(j+1)+'</b><span>'+esc(x.n)+'<small>'+esc(x.c)+'</small></span><em>'+x.s+' pts</em></div>'});
-  app.innerHTML=h+'<button class="cta ghost" id="bk">Retour</button>';
+var LB_URL="https://mindrush-b01d3-default-rtdb.europe-west1.firebasedatabase.app";
+function pidGet(){try{var p=localStorage.getItem("qe-pid");if(!p){p="p"+uid()+uid();localStorage.setItem("qe-pid",p)}return p}catch(e){return"p0"}}
+function lbOn(){return!!LB_URL}
+function myBest(){try{return+localStorage.getItem("qe-mybest")||0}catch(e){return 0}}
+function lbSubmit(score,time){
+  if(!lbOn()||(time||TIME)!==10)return;
+  if(score>myBest()){try{localStorage.setItem("qe-mybest",score)}catch(e){}lbPush()}
+}
+function lbPush(){
+  var s2=myBest();if(!s2||!lbOn())return;
+  function bad(){try{localStorage.setItem("qe-lbpend","1")}catch(e){}}
+  try{
+    fetch(LB_URL+"/players/"+pidGet()+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({n:lastName()||"Joueur",s:s2,t:Date.now()})})
+    .then(function(r){if(r.ok){try{localStorage.removeItem("qe-lbpend")}catch(e){}}else bad()}).catch(bad);
+  }catch(e){bad()}
+}
+function lbFetch(cb){
+  try{
+    fetch(LB_URL+'/players.json?orderBy=%22s%22&limitToLast=500').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){
+      var l=Object.keys(o||{}).map(function(k){return{id:k,n:String(o[k].n||"Joueur"),s:+o[k].s||0}});
+      l.sort(function(a,b){return b.s-a.s});cb(null,l);
+    }).catch(function(){cb("err")});
+  }catch(e){cb("err")}
+}
+function nameScreen(next){
+  app.innerHTML='<div class="ob"><p class="eyebrow">Bienvenue</p><h2>Comment t’appelles-tu ?</h2><p>Ton nom apparaîtra dans le classement mondial. Tu pourras le changer plus tard.</p></div><input id="nm" maxlength="14" placeholder="Ton nom" autocomplete="off" value="'+esc(lastName())+'"><p class="wait" id="er"></p><button class="cta" id="ok">Continuer</button>';
+  document.getElementById("ok").onclick=function(){
+    var v=document.getElementById("nm").value.trim();
+    if(v.length<2){document.getElementById("er").textContent="Ton nom doit contenir au moins 2 caractères.";return}
+    try{localStorage.setItem("qe-name",v)}catch(e){}lbPush();next();
+  };
+}
+function showBoard(tab){
+  tab=typeof tab==="string"?tab:"world";
+  var h='<div class="skip" style="justify-content:flex-start"><button class="theme" id="bk">← Accueil</button></div><h2>Classement</h2><div class="seg"><button class="'+(tab==="world"?"on":"")+'" data-tb="world">Mondial</button><button class="'+(tab==="mine"?"on":"")+'" data-tb="mine">Mes scores</button></div><div id="lbx">';
+  if(tab==="mine"){
+    var b=getBoard();
+    h+='<p style="margin-top:14px">Tes meilleurs scores sur ce téléphone.</p>';
+    if(!b.length)h+='<p>Aucun score pour l’instant. Joue une partie pour apparaître ici.</p>';
+    b.forEach(function(x,j){h+='<div class="rank"><b>'+(j+1)+'</b><span>'+esc(x.n)+'<small>'+esc(x.c)+'</small></span><em>'+x.s+' pts</em></div>'});
+  }else if(!lbOn()){
+    h+='<p style="margin-top:14px">Le classement mondial sera bientôt activé. En attendant, tes scores restent dans « Mes scores ».</p>';
+  }else h+='<p class="wait">Chargement du classement…</p>';
+  app.innerHTML=h+'</div>';
   document.getElementById("bk").onclick=home;
+  app.querySelectorAll("[data-tb]").forEach(function(el){el.onclick=function(){showBoard(el.dataset.tb)}});
+  if(tab==="world"&&lbOn())lbFetch(function(err,list){
+    var box=document.getElementById("lbx");if(!box)return;
+    if(err){box.innerHTML='<p class="wait">Impossible de charger le classement. Vérifie ta connexion.</p><button class="cta ghost" id="rf">Réessayer</button>';document.getElementById("rf").onclick=function(){showBoard("world")};return}
+    var me=pidGet(),mb=myBest(),mi=-1,i;
+    for(i=0;i<list.length;i++)if(list[i].id===me){mi=i;break}
+    var rank=function(s2){var r=1;list.forEach(function(x){if(x.s>s2)r++});return r};
+    var out='';
+    if(mb){
+      var rk=mi>=0?rank(list[mi].s):(list.length>=500?"500+":rank(mb));
+      out+='<div class="myr"><div><small>Ton rang</small><b>#'+rk+'</b></div><div class="myn"><span>'+esc(lastName()||"Joueur")+'</span><small>'+mb+' points · '+list.length+' joueur'+(list.length>1?'s':'')+'</small></div></div>';
+    }else out+='<p style="margin-top:14px">Joue une partie à 10 secondes par question pour entrer au classement.</p>';
+    out+='<div class="rkh"><span>Rang</span><span>Joueur</span><span>Points</span></div>';
+    list.slice(0,100).forEach(function(x){out+='<div class="rank'+(x.id===me?' me':'')+'"><b>'+rank(x.s)+'</b><span>'+esc(x.n)+(x.id===me?' (toi)':'')+'</span><em>'+x.s+'</em></div>'});
+    if(!list.length)out+='<p>Personne n’est encore classé. Sois le premier !</p>';
+    out+='<p class="hint" style="margin-top:14px">Le classement garde le meilleur score obtenu dans une partie à 10 secondes par question, tous thèmes confondus.</p><button class="cta ghost" id="rf">Actualiser</button><p style="margin:16px 0 6px">Ton nom dans le classement :</p><input id="rn" maxlength="14" value="'+esc(lastName())+'"><button class="cta ghost" id="rs2" style="margin-top:0">Changer mon nom</button>';
+    box.innerHTML=out;
+    document.getElementById("rf").onclick=function(){showBoard("world")};
+    document.getElementById("rs2").onclick=function(){var v=document.getElementById("rn").value.trim();if(v.length<2)return;try{localStorage.setItem("qe-name",v)}catch(e){}lbPush();setTimeout(function(){showBoard("world")},600)};
+  });
 }
 function setup(id){
   var c=CATS.filter(function(x){return x.id===id})[0],n=(D&&D.names.length)||2,names=D?D.names.slice():[],tm=(D&&D.time)||10;
@@ -435,7 +500,7 @@ function startComp(i){
 function compEnd(){
   var l=S.comp,d=getComp(),r=d[l.id]||{},won=S.score>=l.t,first=won&&!r.won,i=LEAGUES.indexOf(l),nx=LEAGUES[i+1];
   r.best=Math.max(r.best||0,S.score);if(won)r.won=true;d[l.id]=r;saveComp(d);
-  addScore(lastName()||"Joueur",S.score,"Compétition · "+l.n);
+  addScore(lastName()||"Joueur",S.score,"Compétition · "+l.n);lbSubmit(S.score,10);
   snd(won?"win":"end");
   var msg=won?(first?"Tu as gagné le titre de Champion "+l.n+(nx?" et débloqué la ligue "+nx.n+".":" !"):"Ligue "+l.n+" réussie une nouvelle fois !"):"Il te manquait "+(l.t-S.score)+" points. Réessaie avec de nouvelles questions.";
   app.innerHTML='<div class="ob"><div class="obe">'+(won?"★":l.ic)+'</div><h2>'+(won?"Victoire !":"Pas cette fois")+'</h2><div class="score">'+S.score+'</div><p>points · objectif '+l.t+'</p><p style="color:var(--ink)">'+msg+'</p><div class="row"><div><b>'+S.good+'</b><span>bonnes réponses</span></div><div><b>'+S.max+'</b><span>meilleure série</span></div></div></div><button class="cta" id="again">'+(won&&nx?"Ligue suivante":"Rejouer")+'</button><button class="cta ghost" id="mn">Toutes les ligues</button>';
@@ -538,7 +603,7 @@ function showRank(rank){clearSave();
   rank.forEach(function(x,j){h+='<div class="rank'+(x.id===N.id?' me':'')+'"><b>'+(j+1)+'</b><span>'+esc(x.n)+(x.id===N.id?' (toi)':'')+'<small>'+x.g+' bonnes réponses</small></span><em>'+x.s+' pts</em></div>'});
   app.innerHTML=h+'<button class="cta" id="mn">Retour à l’accueil</button>';
   document.getElementById("mn").onclick=home;
-  if(me)addScore(me.n,me.s,"En ligne · "+N.catName);
+  if(me){addScore(me.n,me.s,"En ligne · "+N.catName);lbSubmit(me.s,N.time)}
   snd(me&&rank[0].id===me.id?"win":"end");
 }
 function hostMsg(t){
@@ -763,7 +828,7 @@ function startDaily(){
   ask();
 }
 function dailyOpen(){if(dailyState().done)dailyRecap(false);else startDaily()}
-function dailyEnd(){dailyRecord(S.daily,S.score,S.good);addScore(lastName()||"Joueur",S.score,"Défi du jour");snd(S.good>=6?"win":"end");dailyRecap(true)}
+function dailyEnd(){dailyRecord(S.daily,S.score,S.good);addScore(lastName()||"Joueur",S.score,"Défi du jour");lbSubmit(S.score,10);snd(S.good>=6?"win":"end");dailyRecap(true)}
 function dailyRecap(fresh){
   var s2=dailyState(),d=s2.d,lb=fresh?d.lastBlock:null,good=d.days.length?d.days[d.days.length-1].g:0,url=location.origin+location.pathname;
   var txt="MindRush · Défi du jour : "+s2.todayScore+" points. Semaine : "+s2.sum+"/300, "+s2.n+" jour"+(s2.n>1?"s":"")+" de suite. Bats-moi : "+url;
@@ -924,13 +989,15 @@ function pick(k){
   go.onclick=function(){if(last)end();else{S.i++;ask()}};
 }
 function end(){clearSave();if(S.daily){dailyEnd();return}if(S.comp){compEnd();return}if(S.duel){duelEnd();return}
-  var b=best(S.cat.id),isNew=S.score>b;snd(S.good>=5?"win":"end");if(isNew)saveBest(S.cat.id,S.score);
+  var b=best(S.cat.id),isNew=S.score>b;snd(S.good>=5?"win":"end");lbSubmit(S.score,S.time||TIME);if(isNew)saveBest(S.cat.id,S.score);
   var msg=S.good>=8?"Excellent, tu es une vraie encyclopédie !":S.good>=5?"Bien joué, encore un effort pour le sommet.":S.good>=3?"C’est un début, rejoue pour progresser.":"Rejoue, tu vas vite t’améliorer.";
   app.innerHTML='<h2>'+S.cat.n+'</h2><div class="score">'+S.score+'</div><p>points'+(isNew?' · nouveau record !':' · record : '+b)+'</p><p style="color:var(--ink)">'+msg+'</p><div class="row"><div><b>'+S.good+'</b><span>bonnes réponses</span></div><div><b>'+S.max+'</b><span>meilleure série</span></div></div><input id="nm" maxlength="14" placeholder="Ton prénom" value="'+esc(lastName())+'"><button class="cta" id="sv">Enregistrer au classement</button><button class="cta ghost" id="again">Rejouer</button><button class="cta ghost" id="menu">Changer de catégorie</button>';
-  document.getElementById("sv").onclick=function(){var nm=document.getElementById("nm").value.trim()||"Anonyme";try{localStorage.setItem("qe-name",nm)}catch(e){}addScore(nm,S.score,S.cat.n);showBoard()};document.getElementById("again").onclick=function(){start(S.cat.id)};
+  document.getElementById("sv").onclick=function(){var nm=document.getElementById("nm").value.trim()||"Anonyme";try{localStorage.setItem("qe-name",nm)}catch(e){}addScore(nm,S.score,S.cat.n);lbPush();showBoard()};document.getElementById("again").onclick=function(){start(S.cat.id)};
   document.getElementById("menu").onclick=home;
 }
-seen()?home():intro(0);splash();
+if(!lastName()&&!/[?&]room=/.test(location.search)&&!getSave())nameScreen(function(){seen()?home():intro(0)});else seen()?home():intro(0);
+splash();
+if(lbOn()&&localStorage.getItem("qe-lbpend"))lbPush();
 var rm=/[?&]room=([0-9A-Za-z]{6})/.exec(location.search);if(rm)joinScreen(rm[1].toUpperCase());else{var sv=getSave();if(sv&&sv.kind==="daily"&&sv.date!==ymd()){dailyRecord(sv.date,sv.score,sv.good);clearSave();sv=null}if(sv)resumeScreen(sv)}
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
