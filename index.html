@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MindRush</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0A0E0C"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>MindRush</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F5F4EF"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#0A0E0C;--surf:#111815;--s2:#18211C;--line:#26322C;--ink:#ECE7DC;--mute:#8C9A92;--orange:#F28C28;--green:#4FBF8B;--ok:#4FBF8B;--okbg:#0F261B;--ko:#E8695D;--kobg:#2A1411;--gold:#C9A24B;
+:root{--bg:#F5F4EF;--surf:#FFFFFF;--s2:#ECEAE2;--line:#DDDAD0;--ink:#17211B;--mute:#66726B;--orange:#CC5C06;--green:#1E8B57;--ok:#1E8B57;--okbg:#E3F4EA;--ko:#C8402E;--kobg:#FBE8E4;--gold:#9A6F14;--on-acc:#FFFFFF;
 --serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
-color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0A0E0C;--surf:#111815;--s2:#18211C;--line:#26322C;--ink:#ECE7DC;--mute:#8C9A92;--orange:#F28C28;--green:#4FBF8B;--ok:#4FBF8B;--okbg:#0F261B;--ko:#E8695D;--kobg:#2A1411;--gold:#C9A24B;--on-acc:#1a0e00;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;min-height:100vh}
@@ -75,7 +76,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .opt.ko{border-color:var(--ko);background:var(--kobg);animation:shake .3s}.opt.ko i{border-color:var(--ko);color:var(--ko)}.opt.ko::after{content:"✕";margin-left:auto;color:var(--ko);font-weight:700}
 .opt[disabled]{cursor:default}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.cta{display:block;width:100%;border:0;border-radius:12px;padding:16px;background:var(--orange);color:#1a0e00;font-size:1rem;font-weight:700;cursor:pointer;margin-top:18px;text-align:center}
+.cta{display:block;width:100%;border:0;border-radius:12px;padding:16px;background:var(--orange);color:var(--on-acc);font-size:1rem;font-weight:700;cursor:pointer;margin-top:18px;text-align:center}
 .cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:10px}
 .cta[disabled]{opacity:.45;cursor:default}
 a.cta{text-decoration:none}
@@ -126,7 +127,7 @@ input:focus{border-color:var(--orange);outline:none}
 .dayh{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .dayh b{display:block;font-family:var(--serif);font-weight:400;font-size:1.45rem;line-height:1.1}
 .dayh small{display:block;color:var(--mute);font-size:.84rem;margin-top:4px}
-.dgo{flex:none;border:0;border-radius:10px;background:var(--orange);color:#1a0e00;font-weight:700;padding:11px 18px;cursor:pointer}
+.dgo{flex:none;border:0;border-radius:10px;background:var(--orange);color:var(--on-acc);font-weight:700;padding:11px 18px;cursor:pointer}
 .wt{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute);margin-top:14px}.wt b{color:var(--ink);font-weight:700}
 .wb{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}.wb i{display:block;height:100%;background:var(--orange)}
 .wd{display:flex;gap:6px;margin-top:8px}.wd i{flex:1;height:6px;border-radius:3px;background:var(--line)}.wd i.on{background:var(--green)}
@@ -143,6 +144,7 @@ input:focus{border-color:var(--orange);outline:none}
 .pm{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0 4px}.pm b{display:block}.pm small{color:var(--mute)}
 .cta.gold{background:var(--gold)}
 .lr{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:.92rem}.lr b{color:var(--gold);font-family:var(--serif);font-weight:400;font-size:1.2rem}
+.lnk2{display:block;margin:20px auto 0;background:none;border:0;color:var(--mute);font-size:.84rem;font-weight:600;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -798,6 +800,10 @@ function resumeOnline(sv){
     },4000);
   });
 }
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("qe-theme",t)}catch(e){}}
+function curTheme(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light"}
+try{setTheme(localStorage.getItem("qe-theme")==="dark"?"dark":"light")}catch(e){}
+var WK=2000;
 function ymd(t){var x=new Date(t||Date.now());return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2)}
 function dayDiff(a,b){var p=function(t){var q=t.split("-");return Date.UTC(+q[0],+q[1]-1,+q[2])};return Math.round((p(b)-p(a))/864e5)}
 function getDaily(){try{var d=JSON.parse(localStorage.getItem("qe-daily"));if(d&&d.days)return d}catch(e){}return{days:[],weeks:0}}
@@ -806,7 +812,7 @@ function dailyRecord(date,score,good){
   if(d.last&&dayDiff(d.last,date)!==1)d.days=[];
   d.days.push({d:date,s:score,g:good});d.last=date;d.lastBlock=null;
   var n=d.days.length;
-  if(n%7===0){var tot=0;d.days.slice(n-7).forEach(function(x){tot+=x.s});d.lastBlock={won:tot>=300,total:tot};if(tot>=300)d.weeks=(d.weeks||0)+1}
+  if(n%7===0){var tot=0;d.days.slice(n-7).forEach(function(x){tot+=x.s});d.lastBlock={won:tot>=WK,total:tot};if(tot>=WK)d.weeks=(d.weeks||0)+1}
   try{localStorage.setItem("qe-daily",JSON.stringify(d))}catch(e){}
   return d;
 }
@@ -818,11 +824,11 @@ function dailyState(){
 }
 function weekBlock(s2){
   var dots="";for(var i=0;i<7;i++)dots+='<i'+(i<s2.blk.length?' class="on"':'')+'></i>';
-  return '<div class="wt"><span>Points de la semaine</span><b>'+s2.sum+' / 300</b></div><div class="wb"><i style="width:'+Math.min(100,s2.sum/3)+'%"></i></div><div class="wt"><span>Jours joués de suite</span><b>'+s2.blk.length+' / 7</b></div><div class="wd">'+dots+'</div>';
+  return '<div class="wt"><span>Points de la semaine</span><b>'+s2.sum+' / '+WK+'</b></div><div class="wb"><i style="width:'+Math.min(100,s2.sum/WK*100)+'%"></i></div><div class="wt"><span>Jours joués de suite</span><b>'+s2.blk.length+' / 7</b></div><div class="wd">'+dots+'</div>';
 }
 function dayCard(){
   var s2=dailyState();
-  return '<section class="day"><div class="dayh"><span><b>Défi du jour</b><small>'+(s2.done?'Terminé · '+s2.todayScore+' points':'10 questions, une par thème · une seule tentative')+'</small></span><button class="dgo" id="day">'+(s2.done?'Voir':'Jouer')+'</button></div>'+weekBlock(s2)+(s2.weeks?'<p class="wn">Semaines réussies : '+s2.weeks+'</p>':'')+'</section>';
+  return '<section class="day"><div class="dayh"><span><b>Défi du jour</b><small>'+(s2.done?'Terminé · '+s2.todayScore+' points':'10 questions, une par thème · points doublés')+'</small></span><button class="dgo" id="day">'+(s2.done?'Voir':'Jouer')+'</button></div>'+weekBlock(s2)+(s2.weeks?'<p class="wn">Semaines réussies : '+s2.weeks+'</p>':'')+'</section>';
 }
 function mulb(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dailyQs(date){
@@ -837,11 +843,11 @@ function startDaily(){
   ask();
 }
 function dailyOpen(){if(dailyState().done)dailyRecap(false);else startDaily()}
-function dailyEnd(){dailyRecord(S.daily,S.score,S.good);addScore(lastName()||"Joueur",S.score,"Défi du jour");lbSubmit(S.score,10);snd(S.good>=6?"win":"end");dailyRecap(true)}
+function dailyEnd(){dailyRecord(S.daily,S.score,S.good);addScore(lastName()||"Joueur",S.score,"Défi du jour");snd(S.good>=6?"win":"end");dailyRecap(true)}
 function dailyRecap(fresh){
   var s2=dailyState(),d=s2.d,lb=fresh?d.lastBlock:null,good=d.days.length?d.days[d.days.length-1].g:0,url=location.origin+location.pathname;
-  var txt="MindRush · Défi du jour : "+s2.todayScore+" points. Semaine : "+s2.sum+"/300, "+s2.n+" jour"+(s2.n>1?"s":"")+" de suite. Bats-moi : "+url;
-  var msg=lb?(lb.won?"Semaine réussie ! "+lb.total+" points sur 7 jours de suite : tu débloques le titre de Champion de la semaine.":"Semaine terminée avec "+lb.total+" points. Il en fallait 300, il t’en manquait "+(300-lb.total)+". Une nouvelle semaine commence demain."):(s2.sum>=300&&s2.blk.length<7?"Objectif de points atteint. Continue jusqu’au 7e jour pour valider la semaine.":"Reviens demain pour continuer ta série.");
+  var txt="MindRush · Défi du jour : "+s2.todayScore+" points. Semaine : "+s2.sum+"/"+WK+", "+s2.n+" jour"+(s2.n>1?"s":"")+" de suite. Bats-moi : "+url;
+  var msg=lb?(lb.won?"Semaine réussie ! "+lb.total+" points sur 7 jours de suite : tu débloques le titre de Champion de la semaine.":"Semaine terminée avec "+lb.total+" points. Il en fallait "+WK+", il t’en manquait "+(WK-lb.total)+". Une nouvelle semaine commence demain."):(s2.sum>=WK&&s2.blk.length<7?"Objectif de points atteint. Continue jusqu’au 7e jour pour valider la semaine.":"Reviens demain pour continuer ta série.");
   app.innerHTML='<div class="ob"><p class="eyebrow">Défi du jour</p><h2>'+(fresh?"Bien joué":"Résultat du jour")+'</h2><div class="score">'+s2.todayScore+'</div><p>points aujourd’hui</p><div class="row"><div><b>'+good+'</b><span>bonnes réponses</span></div><div><b>'+s2.n+'</b><span>jour'+(s2.n>1?'s':'')+' de suite</span></div></div><div class="day">'+weekBlock(s2)+'</div><p style="margin-top:14px;color:var(--ink)">'+msg+'</p></div><a class="cta" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Partager mon résultat</a><button class="cta ghost" id="mn">Retour à l’accueil</button>';
   document.getElementById("mn").onclick=home;
 }
@@ -1003,13 +1009,13 @@ function home(){
   +'<button class="mixb" data-id="mix"><span><b>Mix surprise</b><small>Des questions de tous les thèmes</small></span>'+ico("next")+'</button>'
   +'<h3 class="sect">Thèmes</h3><div class="list">';
   main.forEach(function(c,k){var r=best(c.id);h+='<button class="tile" style="--c:'+c.c+'" data-id="'+c.id+'"><span class="mono"><sup>'+(k+1)+'</sup>'+(MONO[c.id]||"")+'</span><span class="tx"><b>'+c.n+'</b><small>'+c.d+'</small></span>'+(r?'<em>'+r+'</em>':'')+ico("next")+'</button>'});
-  app.innerHTML=h+'</div><p class="foot">MindRush V1 · par Chonwo Allassane</p>';
+  app.innerHTML=h+'</div><button class="lnk2" id="th">'+(curTheme()==="dark"?"Passer au thème clair":"Passer au thème sombre")+'</button><p class="foot">MindRush V1 · par Chonwo Allassane</p>';
   app.querySelectorAll(".tile,.mixb").forEach(function(el){el.onclick=function(){MODE==="online"?onlineCreate(el.dataset.id):MODE==="multi"?setup(el.dataset.id):start(el.dataset.id)}});
   app.querySelectorAll(".seg button").forEach(function(el){el.onclick=function(){MODE=el.dataset.m;home()}});
   document.getElementById("mt").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("qe-mute",MUTE?"1":"0")}catch(e){}if(!MUTE)snd("ok");home()};
   document.getElementById("lb").onclick=showBoard;document.getElementById("cmp").onclick=compMenu;document.getElementById("day").onclick=dailyOpen;document.getElementById("exp").onclick=expertOpen;document.getElementById("wal").onclick=walletScreen;
   var jn=document.getElementById("jn");if(jn)jn.onclick=function(){joinScreen("")};
-  document.getElementById("hp").onclick=function(){intro(0)};
+  document.getElementById("hp").onclick=function(){intro(0)};document.getElementById("th").onclick=function(){setTheme(curTheme()==="dark"?"light":"dark");home()};
 }
 var EXPERT=[];
 (function(){
@@ -1094,7 +1100,7 @@ function pick(k){
   if(S.done)return;S.done=true;clearInterval(S.t);
   var btns=app.querySelectorAll(".opt"),right=false;
   btns.forEach(function(b,j){b.disabled=true;if(S.opts[j].ok)b.classList.add("ok");else if(j===k)b.classList.add("ko")});
-  if(k>=0&&S.opts[k].ok){right=true;S.good++;S.streak++;S.max=Math.max(S.max,S.streak);S.score+=10+Math.ceil(S.left)}else{S.streak=0}
+  if(k>=0&&S.opts[k].ok){right=true;S.good++;S.streak++;S.max=Math.max(S.max,S.streak);S.score+=(10+Math.ceil(S.left))*(S.daily?2:1)}else{S.streak=0}
   snd(right?"ok":"ko");var last=S.i===S.qs.length-1;saveGame(S.online?S.i:S.i+1);
   if(S.online){netAns();document.getElementById("next").innerHTML='<p class="wait">En attente des autres joueurs…</p>';return}
   document.getElementById("next").innerHTML='<button class="cta" id="go">'+(last?"Voir mon score":"Question suivante")+'</button>';
