@@ -145,6 +145,29 @@ input:focus{border-color:var(--orange);outline:none}
 .cta.gold{background:var(--gold)}
 .lr{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:.92rem}.lr b{color:var(--gold);font-family:var(--serif);font-weight:400;font-size:1.2rem}
 .lnk2{display:block;margin:20px auto 0;background:none;border:0;color:var(--mute);font-size:.84rem;font-weight:600;text-decoration:underline;cursor:pointer}
+.cmpb.plain{border-color:var(--line)}.cmpb.plain b,.cmpb.plain .i{color:var(--ink)}
+.jk{display:flex;gap:8px;margin-top:16px}
+.jk button{flex:1;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:10px 4px;font-size:.84rem;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.2}
+.jk button small{display:block;color:var(--mute);font-size:.7rem;font-weight:500;margin-top:2px}
+.jk button[disabled]{opacity:.4;cursor:default}
+.jkn{margin:8px 0 0;text-align:center;font-size:.78rem}
+.opt.off{opacity:.3}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;font-size:.9rem;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .5s;max-width:90vw;text-align:center}
+.toast.off{opacity:0}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.stg div{border:1px solid var(--line);border-radius:12px;padding:14px}
+.stg b{display:block;font-family:var(--serif);font-weight:400;font-size:1.8rem;line-height:1.1}
+.stg span{color:var(--mute);font-size:.82rem}
+.thr{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:.9rem}
+.thr span{flex:0 0 40%}.thr .tb{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.thr .tb i{display:block;height:100%;background:var(--green)}
+.thr em{font-style:normal;width:2.8rem;text-align:right;font-weight:700}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ach{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+.ach.lock{opacity:.45}
+.ach .md{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:700}
+.ach b{display:block;font-size:.84rem;line-height:1.2}
+.ach small{display:block;color:var(--mute);font-size:.74rem;line-height:1.3;margin-top:2px}
 </style>
 </head>
 <body>
@@ -611,7 +634,7 @@ function showRank(rank){clearSave();
   rank.forEach(function(x,j){h+='<div class="rank'+(x.id===N.id?' me':'')+'"><b>'+(j+1)+'</b><span>'+esc(x.n)+(x.id===N.id?' (toi)':'')+'<small>'+x.g+' bonnes réponses</small></span><em>'+x.s+' pts</em></div>'});
   app.innerHTML=h+'<button class="cta" id="mn">Retour à l’accueil</button>';
   document.getElementById("mn").onclick=home;
-  if(me){addScore(me.n,me.s,"En ligne · "+N.catName);lbSubmit(me.s,N.time)}
+  if(me){addScore(me.n,me.s,"En ligne · "+N.catName);lbSubmit(me.s,N.time);statOnline(rank[0].id===me.id&&!tie)}
   snd(me&&rank[0].id===me.id?"win":"end");
 }
 function hostMsg(t){
@@ -753,18 +776,20 @@ function putSave(o){o.ts=Date.now();try{localStorage.setItem("qe-save",JSON.stri
 function saveHand(){putSave({kind:"multi",cat:D.cat.id,names:D.names,time:D.time,p:D.p,res:D.res,dqs:D.qs,i:0,score:0,good:0,streak:0,max:0})}
 function saveGame(i){
   if(!S||!S.qs)return;
-  var o={i:i,score:S.score,good:S.good,streak:S.streak,max:S.max};
+  var o={i:i,score:S.score,good:S.good,streak:S.streak,max:S.max,ju:S.ju||{}};
   if(S.online){if(!N||N.host)return;o.kind="online";o.code=N.code;o.id=N.id;o.name=N.name;o.bi=N.bi;o.catName=N.catName;o.time=N.time}
   else if(S.expert){o.kind="expert";o.date=S.expert;o.qs=S.qs}
   else if(S.daily){o.kind="daily";o.date=S.daily;o.qs=S.qs}
   else if(S.comp){o.kind="comp";o.lg=LEAGUES.indexOf(S.comp);o.qs=S.qs}
   else if(S.duel){o.kind="multi";o.cat=D.cat.id;o.names=D.names;o.time=D.time;o.p=D.p;o.res=D.res;o.dqs=D.qs}
+  else if(S.chal||S.chalMake){o.kind="chal";o.cat=S.cat.id;o.qs=S.qs;o.ch=S.chal||null;o.cm=S.chalMake||null}
   else{o.kind="solo";o.cat=S.cat.id;o.qs=S.qs}
   putSave(o);
 }
 function resumeScreen(sv){
   var c=CATS.filter(function(x){return x.id===sv.cat})[0],len=(sv.qs||sv.dqs||[]).length,label;
-  if(sv.kind==="expert")label="Défi Expert";
+  if(sv.kind==="chal")label="Défi à un ami";
+  else if(sv.kind==="expert")label="Défi Expert";
   else if(sv.kind==="daily")label="Défi du jour";
   else if(sv.kind==="solo")label=c?c.n:"Partie solo";
   else if(sv.kind==="comp")label="Compétition · Ligue "+(LEAGUES[sv.lg]||{n:""}).n;
@@ -777,8 +802,9 @@ function resumeScreen(sv){
 }
 function resumeGame(sv){
   var base={streak:sv.streak||0,max:sv.max||0,score:sv.score||0,good:sv.good||0,i:sv.i||0,left:TIME,done:false},c=CATS.filter(function(x){return x.id===sv.cat})[0];
-  function go(o){for(var k in base)if(!(k in o))o[k]=base[k];S=o;if(S.i>=S.qs.length)end();else ask()}
+  function go(o){for(var k in base)if(!(k in o))o[k]=base[k];S=o;if(sv.ju)S.ju=sv.ju;if(!S.ju)S.ju={};S.jok=(sv.kind==="solo"||sv.kind==="daily"||(sv.kind==="expert"&&sv.date==="train"));if(S.i>=S.qs.length)end();else ask()}
   if(sv.kind==="online"){resumeOnline(sv);return}
+  if(sv.kind==="chal"&&c&&sv.qs){go({cat:c,qs:sv.qs,duel:false,chal:sv.ch||undefined,chalMake:sv.cm||undefined});return}
   if(sv.kind==="solo"&&c&&sv.qs){go({cat:c,qs:sv.qs,duel:false});return}
   if(sv.kind==="expert"&&sv.qs&&(sv.date==="train"||sv.date===ymd())){go({cat:{id:"exp",n:sv.date==="train"?"Entraînement Expert":"Défi Expert"},expert:sv.date,qs:sv.qs,duel:false});return}
   if(sv.kind==="daily"&&sv.qs&&sv.date===ymd()){go({cat:{id:"day",n:"Défi du jour"},daily:sv.date,qs:sv.qs,duel:false});return}
@@ -839,11 +865,11 @@ function dailyQs(date){
 }
 function startDaily(){
   var date=ymd();
-  S={cat:{id:"day",n:"Défi du jour"},daily:date,qs:dailyQs(date),duel:false,i:0,score:0,good:0,streak:0,max:0,left:TIME,time:TIME,done:false};
+  S={cat:{id:"day",n:"Défi du jour"},daily:date,qs:dailyQs(date),duel:false,jok:true,ju:{},i:0,score:0,good:0,streak:0,max:0,left:TIME,time:TIME,done:false};
   ask();
 }
 function dailyOpen(){if(dailyState().done)dailyRecap(false);else startDaily()}
-function dailyEnd(){dailyRecord(S.daily,S.score,S.good);addScore(lastName()||"Joueur",S.score,"Défi du jour");snd(S.good>=6?"win":"end");dailyRecap(true)}
+function dailyEnd(){var dd=dailyRecord(S.daily,S.score,S.good);statDaily(dd);addScore(lastName()||"Joueur",S.score,"Défi du jour");snd(S.good>=6?"win":"end");dailyRecap(true)}
 function dailyRecap(fresh){
   var s2=dailyState(),d=s2.d,lb=fresh?d.lastBlock:null,good=d.days.length?d.days[d.days.length-1].g:0,url=location.origin+location.pathname;
   var txt="MindRush · Défi du jour : "+s2.todayScore+" points. Semaine : "+s2.sum+"/"+WK+", "+s2.n+" jour"+(s2.n>1?"s":"")+" de suite. Bats-moi : "+url;
@@ -858,7 +884,7 @@ function coinsFor(g,prem){if(g<5)return 0;var c=100+25*(g-5);return prem?Math.ro
 function expertRecord(date,good){
   var w=walletGet();if(w.last===date)return w;
   var c=coinsFor(good,w.prem>Date.now());
-  w.bal+=c;w.last=date;w.led.unshift({d:date,g:good,c:c});w.led=w.led.slice(0,30);walletSet(w);return w;
+  w.bal+=c;w.last=date;statExpert(good,c);w.led.unshift({d:date,g:good,c:c});w.led=w.led.slice(0,30);walletSet(w);return w;
 }
 function fdate(t){try{return new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}catch(e){return""}}
 function expertCard(){
@@ -877,7 +903,7 @@ function expertRules(){
 }
 function startExpert(train){
   var date=train?"train":ymd();
-  S={cat:{id:"exp",n:train?"Entraînement Expert":"Défi Expert"},expert:date,qs:train?pickQs({q:EXPERT},10):expertQs(date),duel:false,i:0,score:0,good:0,streak:0,max:0,left:TIME,time:TIME,done:false};
+  S={cat:{id:"exp",n:train?"Entraînement Expert":"Défi Expert"},expert:date,qs:train?pickQs({q:EXPERT},10):expertQs(date),duel:false,jok:!!train,ju:{},i:0,score:0,good:0,streak:0,max:0,left:TIME,time:TIME,done:false};
   ask();
 }
 function expertEnd(){
@@ -896,7 +922,7 @@ function expertRecap(fresh){
 }
 function exchange(cost,days){
   var w=walletGet();if(w.bal<cost)return;
-  w.bal-=cost;w.prem=Math.max(w.prem,Date.now())+days*864e5;walletSet(w);lbPush();walletScreen();
+  w.bal-=cost;w.prem=Math.max(w.prem,Date.now())+days*864e5;walletSet(w);statInc("pm");lbPush();walletScreen();
 }
 function walletScreen(){
   var w=walletGet(),prem=w.prem>Date.now();
@@ -913,6 +939,136 @@ function walletScreen(){
   document.getElementById("bk").onclick=home;
   document.getElementById("x7").onclick=function(){exchange(500,7)};document.getElementById("x30").onclick=function(){exchange(1800,30)};
   var tr=document.getElementById("tr");if(tr)tr.onclick=function(){startExpert(true)};
+}
+/* ===== statistiques et succès ===== */
+var AD=[
+ ["first","Premier pas","Jouer une première partie",function(t){return t.g>=1}],
+ ["g10","Habitué","Jouer 10 parties",function(t){return t.g>=10}],
+ ["g50","Passionné","Jouer 50 parties",function(t){return t.g>=50}],
+ ["perfect","Sans faute","Répondre juste à toutes les questions d’une partie",function(t){return t.pf>=1}],
+ ["s10","Série de 10","10 bonnes réponses d’affilée",function(t){return t.bs>=10}],
+ ["s25","Série de 25","25 bonnes réponses d’affilée",function(t){return t.bs>=25}],
+ ["c100","Centurion","100 bonnes réponses au total",function(t){return t.c>=100}],
+ ["c500","Encyclopédie","500 bonnes réponses au total",function(t){return t.c>=500}],
+ ["themes","Touche-à-tout","Jouer tous les thèmes",function(t){return Object.keys(t.cats).length>=CATS.filter(function(c){return c.id!=="mix"}).length}],
+ ["fast","Éclair","Répondre juste en moins de 1,5 seconde",function(t){return t.fast>=1}],
+ ["d3","Régulier","3 jours de suite au défi du jour",function(t){return t.dm>=3}],
+ ["d7","Assidu","7 jours de suite au défi du jour",function(t){return t.dm>=7}],
+ ["wk","Champion de la semaine","Réussir une semaine du défi du jour",function(t){return t.wk>=1}],
+ ["ex1","Expert","Gagner des pièces au Défi Expert",function(t){return t.exw>=1}],
+ ["ex9","Maître Expert","9 bonnes réponses ou plus au Défi Expert",function(t){return t.exb>=9}],
+ ["co500","Économe","Gagner 500 pièces au total",function(t){return t.earn>=500}],
+ ["prem","Premium","Activer le Premium",function(t){return t.pm>=1}],
+ ["jk","Stratège","Utiliser un joker",function(t){return t.jk>=1}],
+ ["on","Esprit d’équipe","Jouer une partie en ligne",function(t){return t.og>=1}],
+ ["onw","Roi du salon","Gagner une partie en ligne",function(t){return t.ow>=1}],
+ ["ch","Défieur","Envoyer un défi à un ami",function(t){return t.chs>=1}],
+ ["chw","Imbattable","Gagner un défi lancé par un ami",function(t){return t.chw>=1}]
+];
+function stGet(){try{var o=JSON.parse(localStorage.getItem("qe-stats"));if(o&&o.cats)return o}catch(e){}return{g:0,c:0,a:0,bs:0,cs:0,pf:0,fast:0,best:0,cats:{},exw:0,exb:0,earn:0,dm:0,wk:0,pm:0,jk:0,og:0,ow:0,chs:0,chw:0,ach:{}}}
+function toast(msg){var el=document.createElement("div");el.className="toast";el.textContent=msg;document.body.appendChild(el);setTimeout(function(){el.classList.add("off")},2600);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},3200)}
+function stSave(t){
+  AD.forEach(function(a){if(!t.ach[a[0]]&&a[3](t)){t.ach[a[0]]=Date.now();toast("Succès débloqué : "+a[1])}});
+  try{localStorage.setItem("qe-stats",JSON.stringify(t))}catch(e){}
+}
+function statInc(k){var t=stGet();t[k]=(t[k]||0)+1;stSave(t)}
+function statExpert(g,c){var t=stGet();t.earn+=c;if(c>0)t.exw++;t.exb=Math.max(t.exb,g);stSave(t)}
+function statDaily(d){var t=stGet();t.dm=Math.max(t.dm,dailyState().n);t.wk=d.weeks||0;stSave(t)}
+function statOnline(win){var t=stGet();t.og++;if(win)t.ow++;stSave(t)}
+function statAns(right){
+  var t=stGet();t.a++;
+  if(right){t.c++;t.cs++;if(t.cs>t.bs)t.bs=t.cs;if((S.time||TIME)-S.left<=1.5)t.fast++}else t.cs=0;
+  var id=S.cat&&S.cat.id;
+  if(id&&CATS.some(function(c){return c.id===id&&id!=="mix"})){var k=t.cats[id]||(t.cats[id]={c:0,a:0});k.a++;if(right)k.c++}
+  stSave(t);
+}
+function gameDone(){
+  if(!S||!S.qs)return;var t=stGet();t.g++;
+  if(S.qs.length&&S.good===S.qs.length)t.pf++;
+  if(!S.daily&&!S.expert&&S.score>t.best)t.best=S.score;
+  stSave(t);
+}
+function stCount(){var t=stGet(),n=0;AD.forEach(function(a){if(t.ach[a[0]])n++});return n+" sur "+AD.length}
+function profileScreen(){
+  var t=stGet(),n=0,tot=AD.length;AD.forEach(function(a){if(t.ach[a[0]])n++});
+  var title=n<3?"Débutant":n<8?"Joueur confirmé":n<14?"Expert":"Légende",rate=t.a?Math.round(100*t.c/t.a):0;
+  var h='<div class="skip" style="justify-content:flex-start"><button class="theme" id="bk">← Accueil</button></div><h2>Profil</h2><p>'+esc(lastName()||"Joueur")+' · '+title+'</p>';
+  h+='<div class="stg"><div><b>'+t.g+'</b><span>parties jouées</span></div><div><b>'+t.c+'</b><span>bonnes réponses</span></div><div><b>'+rate+' %</b><span>de réussite</span></div><div><b>'+t.bs+'</b><span>meilleure série</span></div><div><b>'+t.best+'</b><span>meilleur score</span></div><div><b>'+t.earn+'</b><span>pièces gagnées</span></div></div>';
+  var th=CATS.filter(function(c){return t.cats[c.id]&&t.cats[c.id].a>0}).map(function(c){var k=t.cats[c.id];return{n:c.n,p:Math.round(100*k.c/k.a),a:k.a}});
+  if(th.length){
+    h+='<h3 class="sect">Réussite par thème</h3>';
+    th.sort(function(a,b){return b.p-a.p}).forEach(function(x){h+='<div class="thr"><span>'+esc(x.n)+'</span><div class="tb"><i style="width:'+x.p+'%"></i></div><em>'+x.p+'%</em></div>'});
+    var ok=th.filter(function(x){return x.a>=20});
+    if(ok.length>1)h+='<p class="hint" style="margin-top:10px">Point fort : '+esc(ok[0].n)+' · À travailler : '+esc(ok[ok.length-1].n)+'</p>';
+  }
+  h+='<h3 class="sect">Succès · '+n+' / '+tot+'</h3><div class="ag">';
+  AD.forEach(function(a){var u=!!t.ach[a[0]];h+='<div class="ach'+(u?'':' lock')+'"><span class="md">'+(u?'✓':'·')+'</span><div><b>'+a[1]+'</b><small>'+a[2]+'</small></div></div>'});
+  app.innerHTML=h+'</div>';
+  document.getElementById("bk").onclick=home;
+}
+/* ===== jokers payés en pièces ===== */
+var JK={f:30,t:20,s:40};
+function jokerRow(){
+  if(!S.jok)return"";S.ju=S.ju||{};var w=walletGet();
+  function b(k,l){return'<button id="j'+k+'"'+((S.ju[k]||w.bal<JK[k])?' disabled':'')+'>'+l+'<small>'+JK[k]+' pièces</small></button>'}
+  return'<div class="jk">'+b("f","50/50")+b("t","+5 secondes")+b("s","Changer")+'</div><p class="jkn">'+(w.bal<JK.t?"Gagne des pièces avec le Défi Expert pour utiliser les jokers.":"Portefeuille : "+w.bal+" pièces")+'</p>';
+}
+function jokerBind(){
+  if(!S.jok)return;
+  ["f","t","s"].forEach(function(k){var el=document.getElementById("j"+k);if(el)el.onclick=function(){jokerUse(k)}});
+}
+function jokerUse(k){
+  if(S.done||!S.jok)return;S.ju=S.ju||{};var w=walletGet();if(S.ju[k]||w.bal<JK[k])return;
+  w.bal-=JK[k];walletSet(w);S.ju[k]=1;S.jused=true;statInc("jk");
+  if(k==="f"){
+    var wr=[];S.opts.forEach(function(o,j){if(!o.ok)wr.push(j)});wr=shuffle(wr).slice(0,2);
+    app.querySelectorAll(".opt").forEach(function(el,j){if(wr.indexOf(j)>=0){el.disabled=true;el.classList.add("off")}});
+  }else if(k==="t"){S.left+=5}
+  else{
+    var c=S.cat&&CATS.filter(function(x){return x.id===S.cat.id})[0],pool=S.expert==="train"?EXPERT:S.daily?[].concat.apply([],CATS.filter(function(x){return x.id!=="mix"&&x.id!=="cal"}).map(function(x){return x.q})):(c?c.q:null);
+    if(pool){var cur=S.qs.map(function(q){return q[0]}),cand=pool.filter(function(q){return cur.indexOf(q[0])<0});if(cand.length)S.qs[S.i]=cand[Math.floor(Math.random()*cand.length)]}
+    ask();return;
+  }
+  var r=document.querySelector(".jk");if(r){var d=document.createElement("div");d.innerHTML=jokerRow();r.parentNode.replaceChild(d.firstChild,r);var n=document.querySelector(".jkn");if(n&&d.firstChild)n.parentNode.replaceChild(d.firstChild,n);jokerBind()}
+}
+/* ===== défi à un ami par lien ===== */
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64d(s){try{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}}
+function chalCat(id){return id==="cal"?null:CATS.filter(function(x){return x.id===id})[0]}
+function chalQs(id,seed){var q=chalCat(id).q,r=mulb(seed),ix=[];while(ix.length<10){var k=Math.floor(r()*q.length);if(ix.indexOf(k)<0)ix.push(k)}return ix.map(function(k){return q[k]})}
+function appLink(){return location.origin+location.pathname}
+function chalMenu(){
+  var h='<div class="skip" style="justify-content:flex-start"><button class="theme" id="bk">← Accueil</button></div><h2>Défier un ami</h2><p>Choisis un thème. Tu joues 10 questions, puis tu envoies un lien à ton ami : il joue les mêmes questions et doit battre ton score, quand il veut.</p><div class="list">';
+  CATS.filter(function(c){return c.id!=="cal"}).forEach(function(c){h+='<button class="tile" style="--c:'+c.c+'" data-id="'+c.id+'"><span class="mono">'+(MONO[c.id]||"Mx")+'</span><span class="tx"><b>'+c.n+'</b><small>'+c.d+'</small></span>'+ico("next")+'</button>'});
+  app.innerHTML=h+'</div>';
+  document.getElementById("bk").onclick=home;
+  app.querySelectorAll(".tile").forEach(function(el){el.onclick=function(){startChalMake(el.dataset.id)}});
+}
+function chalBase(c,extra){var o={cat:c,duel:false,i:0,score:0,good:0,streak:0,max:0,left:TIME,time:TIME,done:false};for(var k in extra)o[k]=extra[k];return o}
+function startChalMake(id){var c=chalCat(id),sd=1+Math.floor(Math.random()*2e9);S=chalBase(c,{chalMake:{c:id,sd:sd},qs:chalQs(id,sd)});ask()}
+function startChal(o){var c=chalCat(o.c);S=chalBase(c,{chal:o,qs:chalQs(o.c,o.sd)});ask()}
+function chalIntro(o){
+  var c=o&&chalCat(o.c);
+  if(!c||c.q.length!==o.l){
+    app.innerHTML='<div class="ob"><h2>Défi indisponible</h2><p>Ce défi ne peut pas être joué avec ta version de MindRush. Ferme complètement l’application, rouvre-la pour la mettre à jour, puis rouvre le lien.</p></div><button class="cta" id="mn">Aller à l’accueil</button>';
+    document.getElementById("mn").onclick=home;return;
+  }
+  app.innerHTML='<div class="ob"><p class="eyebrow">Défi d’un ami</p><h2>'+esc(String(o.n||"Un ami"))+' te défie !</h2><div class="obr"><span></span><div><b>Thème : '+c.n+'</b><small>10 questions, 10 secondes chacune, les mêmes que ton ami. Pas de jokers.</small></div></div><div class="obr"><span></span><div><b>Score à battre : '+(+o.s||0)+' points</b><small>'+(+o.g||0)+' bonnes réponses</small></div></div></div><button class="cta" id="go">Relever le défi</button><button class="cta ghost" id="mn">Plus tard</button>';
+  document.getElementById("go").onclick=function(){startChal(o)};document.getElementById("mn").onclick=home;
+}
+function chalEnd(){
+  var nm=lastName()||"Joueur";snd(S.good>=6?"win":"end");lbSubmit(S.score,S.time||TIME);addScore(nm,S.score,"Défi · "+S.cat.n);
+  if(S.chalMake){
+    statInc("chs");
+    var o={v:1,c:S.chalMake.c,sd:S.chalMake.sd,l:S.cat.q.length,n:nm,s:S.score,g:S.good},link=appLink()+"?d="+b64e(o);
+    var txt="Je te défie sur MindRush ! Thème : "+S.cat.n+". J’ai fait "+S.score+" points ("+S.good+" bonnes réponses). Peux-tu faire mieux ? "+link;
+    app.innerHTML='<div class="ob"><p class="eyebrow">Défi prêt</p><h2>À toi de jouer, ami !</h2><div class="score">'+S.score+'</div><p>points · '+S.good+' bonnes réponses</p><p style="color:var(--ink)">Envoie ce lien à ton ami : il jouera les mêmes questions que toi et verra s’il te bat.</p></div><a class="cta" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Envoyer le défi sur WhatsApp</a><button class="cta ghost" id="cp">Copier le lien</button><button class="cta ghost" id="mn">Retour à l’accueil</button>';
+    document.getElementById("cp").onclick=function(){try{navigator.clipboard.writeText(link)}catch(e){}this.textContent="Lien copié ✓"};document.getElementById("mn").onclick=home;return;
+  }
+  var o2=S.chal,win=S.score>o2.s,tie=S.score===o2.s;if(win)statInc("chw");
+  var txt2="J’ai relevé ton défi sur MindRush : "+S.score+" points contre "+o2.s+". "+(win?"Je t’ai battu !":tie?"Égalité !":"Tu gagnes cette fois.")+" Revanche ? "+appLink();
+  app.innerHTML='<div class="ob"><p class="eyebrow">Défi d’un ami</p><h2>'+(win?"Tu as gagné !":tie?"Égalité !":esc(String(o2.n||"Ton ami"))+" gagne")+'</h2><div class="row"><div><b>'+S.score+'</b><span>toi · '+S.good+' bonnes réponses</span></div><div><b>'+(+o2.s||0)+'</b><span>'+esc(String(o2.n||"ami"))+' · '+(+o2.g||0)+' bonnes réponses</span></div></div></div><a class="cta" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt2)+'">Envoyer mon résultat</a><button class="cta ghost" id="rv">Lancer un nouveau défi</button><button class="cta ghost" id="mn">Retour à l’accueil</button>';
+  document.getElementById("rv").onclick=function(){startChalMake(o2.c)};document.getElementById("mn").onclick=home;
 }
 function seen(){try{return localStorage.getItem("qe-seen")==="1"}catch(e){return false}}
 function intro(i){
@@ -1007,14 +1163,14 @@ function home(){
   +(MODE==="online"?'<button class="cta ghost" id="jn" style="margin-top:10px">Rejoindre avec un code</button><p class="hint">Ou crée une partie : choisis un thème ci-dessous.</p>':'')
   +dayCard()+expertCard()+'<button class="cmpb" id="cmp"><span><b>Compétition</b><small>Questions difficiles · 10 secondes · ligues</small></span>'+ico("next")+'</button>'
   +'<button class="mixb" data-id="mix"><span><b>Mix surprise</b><small>Des questions de tous les thèmes</small></span>'+ico("next")+'</button>'
-  +'<h3 class="sect">Thèmes</h3><div class="list">';
+  +'<button class="cmpb plain" id="ch"><span><b>Défier un ami</b><small>Envoie un lien : il joue les mêmes questions</small></span>'+ico("next")+'</button><button class="cmpb plain" id="prof"><span><b>Profil et succès</b><small>'+stCount()+' succès · statistiques</small></span>'+ico("next")+'</button>'+'<h3 class="sect">Thèmes</h3><div class="list">';
   main.forEach(function(c,k){var r=best(c.id);h+='<button class="tile" style="--c:'+c.c+'" data-id="'+c.id+'"><span class="mono"><sup>'+(k+1)+'</sup>'+(MONO[c.id]||"")+'</span><span class="tx"><b>'+c.n+'</b><small>'+c.d+'</small></span>'+(r?'<em>'+r+'</em>':'')+ico("next")+'</button>'});
   app.innerHTML=h+'</div><button class="lnk2" id="th">'+(curTheme()==="dark"?"Passer au thème clair":"Passer au thème sombre")+'</button><p class="foot">MindRush V1 · par Chonwo Allassane</p>';
   app.querySelectorAll(".tile,.mixb").forEach(function(el){el.onclick=function(){MODE==="online"?onlineCreate(el.dataset.id):MODE==="multi"?setup(el.dataset.id):start(el.dataset.id)}});
   app.querySelectorAll(".seg button").forEach(function(el){el.onclick=function(){MODE=el.dataset.m;home()}});
   document.getElementById("mt").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("qe-mute",MUTE?"1":"0")}catch(e){}if(!MUTE)snd("ok");home()};
   document.getElementById("lb").onclick=showBoard;document.getElementById("cmp").onclick=compMenu;document.getElementById("day").onclick=dailyOpen;document.getElementById("exp").onclick=expertOpen;document.getElementById("wal").onclick=walletScreen;
-  var jn=document.getElementById("jn");if(jn)jn.onclick=function(){joinScreen("")};
+  var jn=document.getElementById("jn");if(jn)jn.onclick=function(){joinScreen("")};document.getElementById("ch").onclick=chalMenu;document.getElementById("prof").onclick=profileScreen;
   document.getElementById("hp").onclick=function(){intro(0)};document.getElementById("th").onclick=function(){setTheme(curTheme()==="dark"?"light":"dark");home()};
 }
 var EXPERT=[];
@@ -1074,7 +1230,7 @@ function pickQs(c,n){
 }
 function start(id,qs,duel){
   var c=CATS.filter(function(x){return x.id===id})[0];
-  S={cat:c,qs:qs||pickQs(c),duel:!!duel,time:(duel&&D&&D.time)||TIME,i:0,score:0,good:0,streak:0,max:0,left:TIME,done:false};
+  S={cat:c,qs:qs||pickQs(c),duel:!!duel,jok:!duel,ju:{},time:(duel&&D&&D.time)||TIME,i:0,score:0,good:0,streak:0,max:0,left:TIME,done:false};
   ask();
 }
 function ask(){
@@ -1082,15 +1238,15 @@ function ask(){
   S.opts=opts;S.done=false;S.left=S.time||TIME;S.tk=0;S.last=Date.now();S.paused=false;
   var h='<div class="top"><span class="cl">'+(S.duel?esc(D.names[D.p]):S.cat.n)+' · Question '+(S.i+1)+'</span><span class="sc">'+S.score+'</span></div><div class="bar"><i id="bar"></i></div><div class="sec"><b id="sec">'+Math.ceil(S.left)+'</b> s</div><p class="q">'+q[0]+'</p><div class="opts">';
   opts.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'"><i>'+"ABCD"[k]+'</i><span>'+o.t+'</span></button>'});
-  app.innerHTML=h+'</div><div id="next"></div>';
-  app.querySelectorAll(".opt").forEach(function(el){el.onclick=function(){pick(+el.dataset.k)}});
+  app.innerHTML=h+'</div>'+jokerRow()+'<div id="next"></div>';
+  app.querySelectorAll(".opt").forEach(function(el){el.onclick=function(){pick(+el.dataset.k)}});jokerBind();
   saveGame(S.i);
   clearInterval(S.t);
   S.tick=function(){
     var n=Date.now();S.left-=(n-S.last)/1000;S.last=n;
     var tk=Math.ceil(S.left);if(tk<=3&&tk>0&&tk!==S.tk){S.tk=tk;snd("tick")}
     var b=document.getElementById("bar"),e=document.getElementById("sec");
-    if(b){b.style.width=Math.max(0,S.left/(S.time||TIME)*100)+"%";b.style.background=S.left<=3?"var(--ko)":""}
+    if(b){b.style.width=Math.min(100,Math.max(0,S.left/(S.time||TIME)*100))+"%";b.style.background=S.left<=3?"var(--ko)":""}
     if(e)e.textContent=Math.max(0,Math.ceil(S.left));
     if(S.left<=0)pick(-1);
   };
@@ -1101,23 +1257,25 @@ function pick(k){
   var btns=app.querySelectorAll(".opt"),right=false;
   btns.forEach(function(b,j){b.disabled=true;if(S.opts[j].ok)b.classList.add("ok");else if(j===k)b.classList.add("ko")});
   if(k>=0&&S.opts[k].ok){right=true;S.good++;S.streak++;S.max=Math.max(S.max,S.streak);S.score+=(10+Math.ceil(S.left))*(S.daily?2:1)}else{S.streak=0}
-  snd(right?"ok":"ko");var last=S.i===S.qs.length-1;saveGame(S.online?S.i:S.i+1);
+  statAns(right);snd(right?"ok":"ko");var last=S.i===S.qs.length-1;saveGame(S.online?S.i:S.i+1);
   if(S.online){netAns();document.getElementById("next").innerHTML='<p class="wait">En attente des autres joueurs…</p>';return}
   document.getElementById("next").innerHTML='<button class="cta" id="go">'+(last?"Voir mon score":"Question suivante")+'</button>';
   var go=document.getElementById("go");go.focus();
   go.onclick=function(){if(last)end();else{S.i++;ask()}};
 }
-function end(){clearSave();if(S.expert){expertEnd();return}if(S.daily){dailyEnd();return}if(S.comp){compEnd();return}if(S.duel){duelEnd();return}
-  var b=best(S.cat.id),isNew=S.score>b;snd(S.good>=5?"win":"end");lbSubmit(S.score,S.time||TIME);if(isNew)saveBest(S.cat.id,S.score);
+function end(){clearSave();gameDone();if(S.chal||S.chalMake){chalEnd();return}if(S.expert){expertEnd();return}if(S.daily){dailyEnd();return}if(S.comp){compEnd();return}if(S.duel){duelEnd();return}
+  var b=best(S.cat.id),isNew=S.score>b;snd(S.good>=5?"win":"end");if(!S.jused)lbSubmit(S.score,S.time||TIME);if(isNew)saveBest(S.cat.id,S.score);
   var msg=S.good>=8?"Excellent, tu es une vraie encyclopédie !":S.good>=5?"Bien joué, encore un effort pour le sommet.":S.good>=3?"C’est un début, rejoue pour progresser.":"Rejoue, tu vas vite t’améliorer.";
   app.innerHTML='<h2>'+S.cat.n+'</h2><div class="score">'+S.score+'</div><p>points'+(isNew?' · nouveau record !':' · record : '+b)+'</p><p style="color:var(--ink)">'+msg+'</p><div class="row"><div><b>'+S.good+'</b><span>bonnes réponses</span></div><div><b>'+S.max+'</b><span>meilleure série</span></div></div><input id="nm" maxlength="14" placeholder="Ton prénom" value="'+esc(lastName())+'"><button class="cta" id="sv">Enregistrer au classement</button><button class="cta ghost" id="again">Rejouer</button><button class="cta ghost" id="menu">Changer de catégorie</button>';
   document.getElementById("sv").onclick=function(){var nm=document.getElementById("nm").value.trim()||"Anonyme";try{localStorage.setItem("qe-name",nm)}catch(e){}addScore(nm,S.score,S.cat.n);lbPush();showBoard()};document.getElementById("again").onclick=function(){start(S.cat.id)};
   document.getElementById("menu").onclick=home;
 }
-if(!lastName()&&!/[?&]room=/.test(location.search)&&!getSave())nameScreen(function(){seen()?home():intro(0)});else seen()?home():intro(0);
+var dm0=/[?&]d=([A-Za-z0-9_-]+)/.exec(location.search),dobj=dm0?b64d(dm0[1]):null;
+if(dobj&&!/[?&]room=/.test(location.search)){if(lastName())chalIntro(dobj);else nameScreen(function(){chalIntro(dobj)})}
+else if(!lastName()&&!/[?&]room=/.test(location.search)&&!getSave())nameScreen(function(){seen()?home():intro(0)});else seen()?home():intro(0);
 splash();
 if(lbOn()&&localStorage.getItem("qe-lbpend"))lbPush();
-var rm=/[?&]room=([0-9A-Za-z]{6})/.exec(location.search);if(rm)joinScreen(rm[1].toUpperCase());else{var sv=getSave();if(sv&&sv.kind==="daily"&&sv.date!==ymd()){dailyRecord(sv.date,sv.score,sv.good);clearSave();sv=null}if(sv&&sv.kind==="expert"&&sv.date!=="train"&&sv.date!==ymd()){expertRecord(sv.date,sv.good);clearSave();sv=null}if(sv)resumeScreen(sv)}
+var rm=/[?&]room=([0-9A-Za-z]{6})/.exec(location.search);if(rm)joinScreen(rm[1].toUpperCase());else if(!dobj){var sv=getSave();if(sv&&sv.kind==="daily"&&sv.date!==ymd()){dailyRecord(sv.date,sv.score,sv.good);clearSave();sv=null}if(sv&&sv.kind==="expert"&&sv.date!=="train"&&sv.date!==ymd()){expertRecord(sv.date,sv.good);clearSave();sv=null}if(sv)resumeScreen(sv)}
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
