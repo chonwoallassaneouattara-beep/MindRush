@@ -859,7 +859,7 @@ function dayCard(){
 function mulb(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dailyQs(date){
   var h=5381,i,j,t;for(i=0;i<date.length;i++)h=((h<<5)+h+date.charCodeAt(i))|0;
-  var r=mulb(h),cats=CATS.filter(function(c){return c.id!=="mix"&&c.id!=="cal"}).slice();
+  var r=mulb(h),cats=CATS.filter(function(c){return c.id!=="mix"&&c.id!=="cal"&&c.id!=="nw"}).slice();
   for(i=cats.length-1;i>0;i--){j=Math.floor(r()*(i+1));t=cats[i];cats[i]=cats[j];cats[j]=t}
   return cats.slice(0,10).map(function(c){return c.q[Math.floor(r()*c.q.length)]});
 }
@@ -950,7 +950,7 @@ var AD=[
  ["s25","Série de 25","25 bonnes réponses d’affilée",function(t){return t.bs>=25}],
  ["c100","Centurion","100 bonnes réponses au total",function(t){return t.c>=100}],
  ["c500","Encyclopédie","500 bonnes réponses au total",function(t){return t.c>=500}],
- ["themes","Touche-à-tout","Jouer tous les thèmes",function(t){return Object.keys(t.cats).length>=CATS.filter(function(c){return c.id!=="mix"}).length}],
+ ["themes","Touche-à-tout","Jouer tous les thèmes",function(t){return Object.keys(t.cats).length>=CATS.filter(function(c){return c.id!=="mix"&&c.id!=="nw"}).length}],
  ["fast","Éclair","Répondre juste en moins de 1,5 seconde",function(t){return t.fast>=1}],
  ["d3","Régulier","3 jours de suite au défi du jour",function(t){return t.dm>=3}],
  ["d7","Assidu","7 jours de suite au défi du jour",function(t){return t.dm>=7}],
@@ -1025,7 +1025,7 @@ function jokerUse(k){
     app.querySelectorAll(".opt").forEach(function(el,j){if(wr.indexOf(j)>=0){el.disabled=true;el.classList.add("off")}});
   }else if(k==="t"){S.left+=5}
   else{
-    var c=S.cat&&CATS.filter(function(x){return x.id===S.cat.id})[0],pool=S.expert==="train"?EXPERT:S.daily?[].concat.apply([],CATS.filter(function(x){return x.id!=="mix"&&x.id!=="cal"}).map(function(x){return x.q})):(c?c.q:null);
+    var c=S.cat&&CATS.filter(function(x){return x.id===S.cat.id})[0],pool=S.expert==="train"?EXPERT:S.daily?[].concat.apply([],CATS.filter(function(x){return x.id!=="mix"&&x.id!=="cal"&&x.id!=="nw"}).map(function(x){return x.q})):(c?c.q:null);
     if(pool){var cur=S.qs.map(function(q){return q[0]}),cand=pool.filter(function(q){return cur.indexOf(q[0])<0});if(cand.length)S.qs[S.i]=cand[Math.floor(Math.random()*cand.length)]}
     ask();return;
   }
@@ -1069,6 +1069,47 @@ function chalEnd(){
   var txt2="J’ai relevé ton défi sur MindRush : "+S.score+" points contre "+o2.s+". "+(win?"Je t’ai battu !":tie?"Égalité !":"Tu gagnes cette fois.")+" Revanche ? "+appLink();
   app.innerHTML='<div class="ob"><p class="eyebrow">Défi d’un ami</p><h2>'+(win?"Tu as gagné !":tie?"Égalité !":esc(String(o2.n||"Ton ami"))+" gagne")+'</h2><div class="row"><div><b>'+S.score+'</b><span>toi · '+S.good+' bonnes réponses</span></div><div><b>'+(+o2.s||0)+'</b><span>'+esc(String(o2.n||"ami"))+' · '+(+o2.g||0)+' bonnes réponses</span></div></div></div><a class="cta" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt2)+'">Envoyer mon résultat</a><button class="cta ghost" id="rv">Lancer un nouveau défi</button><button class="cta ghost" id="mn">Retour à l’accueil</button>';
   document.getElementById("rv").onclick=function(){startChalMake(o2.c)};document.getElementById("mn").onclick=home;
+}
+var PACK_URL="questions.json",PACKV={},NEWV="",NEWQ=[];
+function packOK(q){return Array.isArray(q)&&q.length===3&&typeof q[0]==="string"&&q[0].length>5&&Array.isArray(q[1])&&q[1].length===4&&q[1].every(function(x){return typeof x==="string"&&x})&&new Set(q[1]).size===4&&Number.isInteger(q[2])&&q[2]>=0&&q[2]<4}
+function rebuildMix(){var m=CATS.filter(function(c){return c.id==="mix"})[0];if(m)m.q=[].concat.apply([],CATS.filter(function(c){return c.id!=="mix"&&c.id!=="cal"&&c.id!=="nw"}).map(function(c){return c.q}))}
+function packApplyAll(js){
+  var list=(js&&js.packs)||[];if(!Array.isArray(list))return 0;
+  list=list.filter(function(p){return p&&typeof p.v==="string"}).sort(function(a,b){return a.v<b.v?-1:1});
+  var applied=0;
+  list.forEach(function(pk){
+    if(PACKV[pk.v])return;PACKV[pk.v]=1;
+    var rm={};(pk.retire||[]).forEach(function(t){rm[t]=1});
+    CATS.forEach(function(c){c.q=c.q.filter(function(q){return!rm[q[0]]})});
+    EXPERT=EXPERT.filter(function(q){return!rm[q[0]]});HARD=HARD.filter(function(q){return!rm[q[0]]});NEWQ=NEWQ.filter(function(q){return!rm[q[0]]});
+    var seen={};CATS.forEach(function(c){c.q.forEach(function(q){seen[q[0]]=1})});EXPERT.forEach(function(q){seen[q[0]]=1});
+    var fresh=[];
+    Object.keys(pk.add||{}).forEach(function(id){
+      var arr=(pk.add[id]||[]).filter(function(q){if(!packOK(q)||seen[q[0]])return false;seen[q[0]]=1;return true});
+      if(id==="expert"){EXPERT=EXPERT.concat(arr)}
+      else{var c=CATS.filter(function(x){return x.id===id})[0];if(c&&id!=="mix"&&id!=="cal"&&id!=="nw")c.q=c.q.concat(arr);else arr=[]}
+      fresh=fresh.concat(arr);
+    });
+    if(pk.v>NEWV){NEWV=pk.v;NEWQ=fresh}
+    applied++;
+  });
+  var nw=CATS.filter(function(c){return c.id==="nw"})[0];
+  if(NEWQ.length>=5){if(nw)nw.q=NEWQ;else CATS.push({id:"nw",n:"Nouveautés",d:"Les questions de la semaine",c:"#B8860B",q:NEWQ})}
+  else if(nw)CATS.splice(CATS.indexOf(nw),1);
+  rebuildMix();return applied;
+}
+function packBoot(){
+  try{var st=JSON.parse(localStorage.getItem("qe-packs"));if(st)packApplyAll(st)}catch(e){}
+  try{
+    fetch(PACK_URL+(PACK_URL.indexOf("?")<0?"?":"&")+"t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(js){
+      if(!js||!Array.isArray(js.packs))return;
+      try{localStorage.setItem("qe-packs",JSON.stringify(js))}catch(e){}
+      var n=packApplyAll(js),last="",sv="";js.packs.forEach(function(p){if(p&&p.v>last)last=p.v});
+      try{sv=localStorage.getItem("qe-packseen")||""}catch(e){}
+      if(last&&last!==sv){try{localStorage.setItem("qe-packseen",last)}catch(e){}if(NEWQ.length)toast("Nouvelles questions de la semaine : "+NEWQ.length)}
+      if(n&&document.getElementById("exp")&&document.querySelector(".seg"))home();
+    }).catch(function(){});
+  }catch(e){}
 }
 function seen(){try{return localStorage.getItem("qe-seen")==="1"}catch(e){return false}}
 function intro(i){
@@ -1153,10 +1194,10 @@ function ico(n){
   var P2={snd:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7"/>',mut:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 114 2c-1 .7-1.6 1.2-1.6 2.4M12 17.4v.01"/>',cup:'<path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 13v4M8 20h8M10 17h4"/>',back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>'};
   return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+P2[n]+'</svg>';
 }
-var MONO={ci:"Ci",af:"Af",sp:"Sp",it:"It",hi:"Hi",cg:"Cg",mu:"Mu",cap:"Ca",ch:"Ch",geo:"Co",cal:"Ma"};
+var MONO={nw:"Nv",ci:"Ci",af:"Af",sp:"Sp",it:"It",hi:"Hi",cg:"Cg",mu:"Mu",cap:"Ca",ch:"Ch",geo:"Co",cal:"Ma"};
 function home(){
   clearInterval(S.t);if(N){clearSave();netLeave()}
-  var main=CATS.filter(function(c){return c.id!=="mix"});
+  var main=CATS.filter(function(c){return c.id!=="mix"}).sort(function(a,b){return(b.id==="nw")-(a.id==="nw")});
   var h='<header class="top2"><div class="lg">'+LOGO+'</div><div class="tt"><b>MindRush <em>V1</em></b><span>par Chonwo Allassane</span></div><div class="acts"><button class="ic" id="mt" aria-label="Son">'+ico(MUTE?"mut":"snd")+'</button><button class="ic" id="hp" aria-label="Aide">'+ico("help")+'</button><button class="badge" id="lb" aria-label="Classement">'+ico("cup")+'<span>'+(topScore()||"")+'</span></button></div></header><div class="zz"></div>'
   +'<section class="hero"><p class="eyebrow">Quiz de culture générale</p><h1>Prêt pour<br>le défi&nbsp;?</h1><p>Réponds vite, gagne gros.</p><svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="bg" cx="48" cy="48" r="38" fill="none" stroke-width="2"/><circle class="fg" cx="48" cy="48" r="38" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M52 24 L34 52 L47 52 L42 72 L62 42 L49 42 Z"/></svg></section>'
   +'<div class="seg"><button class="'+(MODE==="solo"?"on":"")+'" data-m="solo">Solo</button><button class="'+(MODE==="multi"?"on":"")+'" data-m="multi">Multijoueur</button><button class="'+(MODE==="online"?"on":"")+'" data-m="online">En ligne</button></div>'
@@ -1270,6 +1311,7 @@ function end(){clearSave();gameDone();if(S.chal||S.chalMake){chalEnd();return}if
   document.getElementById("sv").onclick=function(){var nm=document.getElementById("nm").value.trim()||"Anonyme";try{localStorage.setItem("qe-name",nm)}catch(e){}addScore(nm,S.score,S.cat.n);lbPush();showBoard()};document.getElementById("again").onclick=function(){start(S.cat.id)};
   document.getElementById("menu").onclick=home;
 }
+packBoot();
 var dm0=/[?&]d=([A-Za-z0-9_-]+)/.exec(location.search),dobj=dm0?b64d(dm0[1]):null;
 if(dobj&&!/[?&]room=/.test(location.search)){if(lastName())chalIntro(dobj);else nameScreen(function(){chalIntro(dobj)})}
 else if(!lastName()&&!/[?&]room=/.test(location.search)&&!getSave())nameScreen(function(){seen()?home():intro(0)});else seen()?home():intro(0);
